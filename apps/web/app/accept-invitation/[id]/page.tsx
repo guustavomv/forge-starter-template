@@ -1,0 +1,122 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { authClient, useSession } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
+type InvitationDetails = {
+  id: string;
+  email: string;
+  role: string;
+  status: string;
+  organizationName: string;
+  inviterEmail: string;
+};
+
+export default function AcceptInvitationPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const router = useRouter();
+  const { data: session, isPending: sessionPending } = useSession();
+  const [invitation, setInvitation] = useState<InvitationDetails | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (sessionPending) return;
+    if (!session) {
+      router.replace(
+        "/login?redirect=" + encodeURIComponent(`/accept-invitation/${id}`)
+      );
+      return;
+    }
+    void authClient.organization
+      .getInvitation({ query: { id } })
+      .then(({ data, error: getError }) => {
+        if (getError || !data) {
+          setError(
+            "Convite não encontrado ou expirado. Peça um novo convite a quem convidou você."
+          );
+          return;
+        }
+        setInvitation(data as unknown as InvitationDetails);
+      });
+  }, [id, session, sessionPending, router]);
+
+  async function accept() {
+    setBusy(true);
+    setError(null);
+    const { data, error: acceptError } =
+      await authClient.organization.acceptInvitation({ invitationId: id });
+    setBusy(false);
+    if (acceptError) {
+      setError(acceptError.message ?? "Não foi possível aceitar o convite.");
+      return;
+    }
+    if (data?.invitation.organizationId) {
+      await authClient.organization.setActive({
+        organizationId: data.invitation.organizationId,
+      });
+    }
+    router.replace("/dashboard");
+  }
+
+  async function reject() {
+    setBusy(true);
+    await authClient.organization.rejectInvitation({ invitationId: id });
+    setBusy(false);
+    router.replace("/dashboard");
+  }
+
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Convite para organização</CardTitle>
+          <CardDescription>
+            {invitation
+              ? `Você foi convidado para ${invitation.organizationName}.`
+              : error
+                ? null
+                : "Carregando convite…"}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {invitation && (
+            <>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Papel:</span>
+                <Badge>{invitation.role}</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Convidado por{" "}
+                <span className="font-mono">{invitation.inviterEmail}</span>
+              </p>
+              <div className="flex gap-2">
+                <Button onClick={accept} disabled={busy}>
+                  {busy ? "Aceitando…" : "Aceitar convite"}
+                </Button>
+                <Button variant="ghost" onClick={reject} disabled={busy}>
+                  Recusar
+                </Button>
+              </div>
+            </>
+          )}
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
