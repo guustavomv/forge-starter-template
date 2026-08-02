@@ -34,6 +34,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ChevronsUpDown, LayoutDashboard, LogOut, Plus, ShieldCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -197,6 +198,9 @@ export function AppSidebar({
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <ThemeToggle />
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger

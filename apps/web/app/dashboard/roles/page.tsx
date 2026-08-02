@@ -32,7 +32,15 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { ShieldCheck, Trash2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Pencil, ShieldCheck, Trash2 } from "lucide-react";
 
 const DEFAULT_ROLES: { role: string; summary: string }[] = [
   { role: "owner", summary: "Pertence a quem criou a organização. Controle total." },
@@ -47,6 +55,44 @@ const GRANTABLE: Record<string, readonly string[]> = {
   invitation: statements.invitation,
 };
 
+function RolePermissionFields({
+  value,
+  onChange,
+}: {
+  value: Record<string, string[]>;
+  onChange: (value: Record<string, string[]>) => void;
+}) {
+  return (
+    <>
+      {Object.entries(GRANTABLE).map(([resource, actions]) => (
+        <FieldSet key={resource} className="gap-2">
+          <FieldLegend className="font-mono text-xs! text-muted-foreground">
+            {resource}
+          </FieldLegend>
+          <ToggleGroup
+            multiple
+            value={value[resource] ?? []}
+            onValueChange={(values) =>
+              onChange({ ...value, [resource]: values })
+            }
+          >
+            {actions.map((action) => (
+              <ToggleGroupItem
+                key={action}
+                value={action}
+                size="sm"
+                className="font-mono"
+              >
+                {action}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </FieldSet>
+      ))}
+    </>
+  );
+}
+
 export default function RolesPage() {
   const { data: session } = useSession();
   const { data: activeOrg, isPending } = useActiveOrganization();
@@ -55,6 +101,15 @@ export default function RolesPage() {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [editingRole, setEditingRole] = useState<OrgRole | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editSelected, setEditSelected] = useState<Record<string, string[]>>({});
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const [deletingRole, setDeletingRole] = useState<OrgRole | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const me = activeOrg?.members.find(
     (member) => member.userId === session?.user.id
@@ -130,6 +185,20 @@ export default function RolesPage() {
     );
   }
 
+  function openEdit(role: OrgRole) {
+    setEditingRole(role);
+    setEditName(role.role);
+    setEditSelected(
+      Object.fromEntries(
+        Object.keys(GRANTABLE).map((resource) => [
+          resource,
+          role.permission[resource] ?? [],
+        ])
+      )
+    );
+    setEditError(null);
+  }
+
   async function createRole(event: React.FormEvent) {
     event.preventDefault();
     if (!roleName.trim() || busy || !activeOrg) return;
@@ -157,6 +226,50 @@ export default function RolesPage() {
     void reload();
   }
 
+  async function saveRole(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editingRole || editBusy || !activeOrg) return;
+    const permission = Object.fromEntries(
+      Object.entries(editSelected).filter(([, actions]) => actions.length > 0)
+    );
+    if (Object.keys(permission).length === 0) {
+      setEditError("Selecione ao menos uma permissão para o papel.");
+      return;
+    }
+    setEditBusy(true);
+    setEditError(null);
+    // Only send roleName on an actual rename — better-auth rejects a
+    // "rename" to the role's own current name as already taken.
+    const nextName = editName.trim().toLowerCase();
+    const { error: updateError } = await authClient.organization.updateRole({
+      roleId: editingRole.id,
+      organizationId: activeOrg.id,
+      data: {
+        ...(nextName !== editingRole.role ? { roleName: nextName } : {}),
+        permission,
+      },
+    });
+    setEditBusy(false);
+    if (updateError) {
+      setEditError(updateError.message ?? "Não foi possível salvar o papel.");
+      return;
+    }
+    setEditingRole(null);
+    void reload();
+  }
+
+  async function confirmDelete() {
+    if (!deletingRole || deleteBusy || !activeOrg) return;
+    setDeleteBusy(true);
+    await authClient.organization.deleteRole({
+      roleName: deletingRole.role,
+      organizationId: activeOrg.id,
+    });
+    setDeleteBusy(false);
+    setDeletingRole(null);
+    void reload();
+  }
+
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="flex flex-col gap-1.5">
@@ -177,7 +290,7 @@ export default function RolesPage() {
           {DEFAULT_ROLES.map(({ role, summary }, index) => (
             <div key={role} className="flex flex-col">
               <div className="flex items-center gap-3 py-2.5">
-                <Badge variant="secondary" className="w-16 justify-center">
+                <Badge variant="secondary" className="min-w-16 justify-center">
                   {role}
                 </Badge>
                 <p className="text-sm text-muted-foreground">{summary}</p>
@@ -218,10 +331,10 @@ export default function RolesPage() {
               {dynamicRoles.map((role) => (
                 <div
                   key={role.id}
-                  className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                  className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
                 >
-                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <Badge>{role.role}</Badge>
+                  <Badge>{role.role}</Badge>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                     {Object.entries(role.permission).map(
                       ([resource, actions]) => (
                         <span
@@ -234,21 +347,24 @@ export default function RolesPage() {
                     )}
                   </div>
                   {manages && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Excluir papel"
-                      className="shrink-0"
-                      onClick={async () => {
-                        await authClient.organization.deleteRole({
-                          roleName: role.role,
-                          organizationId: activeOrg.id,
-                        });
-                        void reload();
-                      }}
-                    >
-                      <Trash2 />
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Editar papel ${role.role}`}
+                        onClick={() => openEdit(role)}
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Excluir papel ${role.role}`}
+                        onClick={() => setDeletingRole(role)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
                   )}
                 </div>
               ))}
@@ -279,44 +395,102 @@ export default function RolesPage() {
                     onChange={(e) => setRoleName(e.target.value)}
                   />
                 </Field>
-                {Object.entries(GRANTABLE).map(([resource, actions]) => (
-                  <FieldSet key={resource} className="gap-2">
-                    <FieldLegend className="font-mono text-xs! text-muted-foreground">
-                      {resource}
-                    </FieldLegend>
-                    <ToggleGroup
-                      multiple
-                      value={selected[resource] ?? []}
-                      onValueChange={(values) =>
-                        setSelected((prev) => ({
-                          ...prev,
-                          [resource]: values,
-                        }))
-                      }
-                    >
-                      {actions.map((action) => (
-                        <ToggleGroupItem
-                          key={action}
-                          value={action}
-                          size="sm"
-                          className="font-mono"
-                        >
-                          {action}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </FieldSet>
-                ))}
-                <Button type="submit" disabled={busy}>
-                  {busy ? <Spinner /> : null}
-                  {busy ? "Criando…" : "Criar papel"}
-                </Button>
+                <RolePermissionFields value={selected} onChange={setSelected} />
+                <Separator />
+                <div className="flex justify-end gap-2">
+                  <Button type="submit" disabled={busy}>
+                    {busy ? <Spinner /> : null}
+                    {busy ? "Criando…" : "Criar papel"}
+                  </Button>
+                </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
               </FieldGroup>
             </form>
           </CardContent>
         </Card>
       )}
+
+      <Dialog
+        open={editingRole !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingRole(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar papel</DialogTitle>
+            <DialogDescription>
+              Ajuste o nome e as permissões do papel.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={saveRole}>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="role-edit-name">Nome</FieldLabel>
+                <Input
+                  id="role-edit-name"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                />
+              </Field>
+              <RolePermissionFields
+                value={editSelected}
+                onChange={setEditSelected}
+              />
+              {editError && (
+                <p className="text-sm text-destructive">{editError}</p>
+              )}
+            </FieldGroup>
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingRole(null)}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={editBusy}>
+                {editBusy ? <Spinner /> : null}
+                {editBusy ? "Salvando…" : "Salvar"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={deletingRole !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingRole(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Excluir papel?</DialogTitle>
+            <DialogDescription>
+              Excluir o papel{" "}
+              <span className="font-mono text-foreground">
+                {deletingRole?.role ?? ""}
+              </span>
+              ? Esta ação não pode ser desfeita.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeletingRole(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleteBusy}
+            >
+              {deleteBusy ? <Spinner /> : null}
+              {deleteBusy ? "Excluindo…" : "Excluir"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
