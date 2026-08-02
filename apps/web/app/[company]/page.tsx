@@ -66,10 +66,10 @@ export default function DashboardPage() {
           <EmptyMedia variant="icon">
             <Building2 />
           </EmptyMedia>
-          <EmptyTitle>Nenhuma organização</EmptyTitle>
+          <EmptyTitle>No organization</EmptyTitle>
           <EmptyDescription>
-            Você ainda não participa de nenhuma organização. Crie uma na barra
-            lateral para começar, ou peça um convite a alguém do seu time.
+            You&apos;re not part of any organization yet. Create one from the
+            sidebar to get started, or ask a teammate for an invitation.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -83,14 +83,14 @@ export default function DashboardPage() {
           {activeOrg.name}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Visão geral de <span className="font-mono">{activeOrg.slug}</span>.
+          Overview of <span className="font-mono">{activeOrg.slug}</span>.
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardDescription>Seu papel</CardDescription>
+            <CardDescription>Your role</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">
               <Badge>{me?.role ?? "—"}</Badge>
             </CardTitle>
@@ -98,7 +98,7 @@ export default function DashboardPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Membros</CardDescription>
+            <CardDescription>Members</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">
               {activeOrg.members.length}
             </CardTitle>
@@ -106,7 +106,7 @@ export default function DashboardPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Convites pendentes</CardDescription>
+            <CardDescription>Pending invitations</CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">
               {pendingInvitations.length}
             </CardTitle>
@@ -116,9 +116,9 @@ export default function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Conta</CardTitle>
+          <CardTitle>Account</CardTitle>
           <CardDescription>
-            Sessão autenticada via código por e-mail.
+            Signed in with an email code.
           </CardDescription>
         </CardHeader>
         <CardContent>

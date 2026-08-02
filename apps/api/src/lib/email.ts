@@ -26,7 +26,7 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
   if (!env.resendApiKey) {
     if (env.nodeEnv === "production") {
       throw new Error(
-        "RESEND_API_KEY não configurado: envio de e-mail indisponível.",
+        "RESEND_API_KEY not configured: email sending unavailable.",
       );
     }
     console.log(

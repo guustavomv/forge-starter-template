@@ -56,7 +56,7 @@ export default function AcceptInvitationPage({
       .then(({ data, error: getError }) => {
         if (getError || !data) {
           setError(
-            "Convite não encontrado ou expirado. Peça um novo convite a quem convidou você."
+            "Invitation not found or expired. Ask the person who invited you for a new one."
           );
           return;
         }
@@ -71,7 +71,7 @@ export default function AcceptInvitationPage({
       await authClient.organization.acceptInvitation({ invitationId: id });
     setBusy(false);
     if (acceptError) {
-      setError(acceptError.message ?? "Não foi possível aceitar o convite.");
+      setError(acceptError.message ?? "Could not accept the invitation.");
       return;
     }
     if (data?.invitation.organizationId) {
@@ -79,7 +79,7 @@ export default function AcceptInvitationPage({
         organizationId: data.invitation.organizationId,
       });
     }
-    toast.add({ title: "Convite aceito.", type: "success" });
+    toast.add({ title: "Invitation accepted.", type: "success" });
     router.replace("/");
   }
 
@@ -97,17 +97,17 @@ export default function AcceptInvitationPage({
         <Card className="w-full">
           <CardHeader>
             <CardTitle className="text-lg font-semibold tracking-tight">
-              Convite para organização
+              Organization invitation
             </CardTitle>
             <CardDescription>
-              Você foi convidado a participar do Chatbot.
+              You&apos;ve been invited to join Chatbot.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {!invitation && !error && (
               <div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
                 <Spinner />
-                Carregando convite…
+                Loading invitation…
               </div>
             )}
             {invitation && (
@@ -116,20 +116,20 @@ export default function AcceptInvitationPage({
                   {invitation.organizationName}
                 </p>
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="text-muted-foreground">Papel:</span>
+                  <span className="text-muted-foreground">Role:</span>
                   <Badge>{invitation.role}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Convidado por{" "}
+                  Invited by{" "}
                   <span className="font-mono">{invitation.inviterEmail}</span>
                 </p>
                 <div className="flex gap-2">
                   <Button onClick={accept} disabled={busy}>
                     {busy && <Spinner data-icon="inline-start" />}
-                    {busy ? "Aceitando…" : "Aceitar convite"}
+                    {busy ? "Accepting…" : "Accept invitation"}
                   </Button>
                   <Button variant="ghost" onClick={reject} disabled={busy}>
-                    Recusar
+                    Decline
                   </Button>
                 </div>
               </>
@@ -139,8 +139,8 @@ export default function AcceptInvitationPage({
                 <CircleAlert />
                 <AlertTitle>
                   {invitation
-                    ? "Não foi possível aceitar o convite"
-                    : "Convite indisponível"}
+                    ? "Could not accept the invitation"
+                    : "Invitation unavailable"}
                 </AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>

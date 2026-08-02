@@ -19,7 +19,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "Chatbot",
-  description: "Converse com seu time e seus bots em um só lugar.",
+  description: "Chat with your team and your bots in one place.",
 };
 
 export default function RootLayout({

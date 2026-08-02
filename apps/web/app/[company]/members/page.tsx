@@ -136,7 +136,7 @@ export default function MembersPage() {
   if (!activeOrg) {
     return (
       <p className="text-sm text-muted-foreground">
-        Selecione ou crie uma organização para gerenciar membros.
+        Select or create an organization to manage members.
       </p>
     );
   }
@@ -153,29 +153,29 @@ export default function MembersPage() {
     });
     setBusy(false);
     if (inviteError) {
-      setError(inviteError.message ?? "Não foi possível enviar o convite.");
+      setError(inviteError.message ?? "Could not send the invitation.");
       return;
     }
     setInviteEmail("");
-    toast.add({ title: "Convite enviado.", type: "success" });
+    toast.add({ title: "Invitation sent.", type: "success" });
     refetch();
   }
 
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">Membros</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Members</h1>
         <p className="text-sm text-muted-foreground">
-          Quem faz parte de {activeOrg.name} e convites em aberto.
+          Who&apos;s part of {activeOrg.name} and open invitations.
         </p>
       </header>
 
       {manages && (
         <Card>
           <CardHeader>
-            <CardTitle>Convidar para a organização</CardTitle>
+            <CardTitle>Invite to the organization</CardTitle>
             <CardDescription>
-              O convite chega por e-mail com um link para aceitar.
+              The invitation arrives by email with a link to accept.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -183,18 +183,18 @@ export default function MembersPage() {
               <FieldGroup>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
                   <Field className="flex-1">
-                    <FieldLabel htmlFor="invite-email">E-mail</FieldLabel>
+                    <FieldLabel htmlFor="invite-email">Email</FieldLabel>
                     <Input
                       id="invite-email"
                       type="email"
                       required
-                      placeholder="pessoa@empresa.com"
+                      placeholder="person@company.com"
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
                     />
                   </Field>
                   <Field className="sm:w-auto">
-                    <FieldLabel htmlFor="invite-role">Papel</FieldLabel>
+                    <FieldLabel htmlFor="invite-role">Role</FieldLabel>
                     <Select
                       value={inviteRole}
                       onValueChange={(role) => setInviteRole(role ?? "")}
@@ -217,7 +217,7 @@ export default function MembersPage() {
                   </Field>
                   <Button type="submit" disabled={busy}>
                     {busy ? <Spinner /> : <Send data-icon="inline-start" />}
-                    {busy ? "Enviando…" : "Enviar convite"}
+                    {busy ? "Sending…" : "Send invitation"}
                   </Button>
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
@@ -230,7 +230,7 @@ export default function MembersPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            Membros{" "}
+            Members{" "}
             <span className="font-normal text-muted-foreground">
               ({activeOrg.members.length})
             </span>
@@ -240,10 +240,10 @@ export default function MembersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Membro</TableHead>
-                <TableHead>Papel</TableHead>
+                <TableHead>Member</TableHead>
+                <TableHead>Role</TableHead>
                 <TableHead className="text-right">
-                  <span className="sr-only">Ações</span>
+                  <span className="sr-only">Actions</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -267,7 +267,7 @@ export default function MembersPage() {
                             {member.user.name || member.user.email}
                             {isSelf && (
                               <span className="ml-1.5 text-xs text-muted-foreground">
-                                (você)
+                                (you)
                               </span>
                             )}
                           </p>
@@ -292,13 +292,13 @@ export default function MembersPage() {
                               toast.add({
                                 title:
                                   roleError.message ??
-                                  "Não foi possível alterar o papel.",
+                                  "Could not change the role.",
                                 type: "error",
                               });
                               return;
                             }
                             toast.add({
-                              title: "Papel do membro alterado.",
+                              title: "Member role updated.",
                               type: "success",
                             });
                             refetch();
@@ -336,7 +336,7 @@ export default function MembersPage() {
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Ações"
+                                aria-label="Actions"
                               >
                                 <MoreHorizontal />
                               </Button>
@@ -356,19 +356,19 @@ export default function MembersPage() {
                                     toast.add({
                                       title:
                                         removeError.message ??
-                                        "Não foi possível remover o membro.",
+                                        "Could not remove the member.",
                                       type: "error",
                                     });
                                     return;
                                   }
                                   toast.add({
-                                    title: "Membro removido.",
+                                    title: "Member removed.",
                                     type: "success",
                                   });
                                   refetch();
                                 }}
                               >
-                                Remover
+                                Remove
                               </DropdownMenuItem>
                             </DropdownMenuGroup>
                           </DropdownMenuContent>
@@ -386,7 +386,7 @@ export default function MembersPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            Convites pendentes{" "}
+            Pending invitations{" "}
             <span className="font-normal text-muted-foreground">
               ({pendingInvitations.length})
             </span>
@@ -399,9 +399,9 @@ export default function MembersPage() {
                 <EmptyMedia variant="icon">
                   <Mail />
                 </EmptyMedia>
-                <EmptyTitle>Nenhum convite pendente</EmptyTitle>
+                <EmptyTitle>No pending invitations</EmptyTitle>
                 <EmptyDescription>
-                  Nenhum convite em aberto. Convide alguém acima.
+                  No open invitations. Invite someone above.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -434,16 +434,16 @@ export default function MembersPage() {
                           toast.add({
                             title:
                               cancelError.message ??
-                              "Não foi possível cancelar o convite.",
+                              "Could not cancel the invitation.",
                             type: "error",
                           });
                           return;
                         }
-                        toast.add({ title: "Convite cancelado.", type: "success" });
+                        toast.add({ title: "Invitation canceled.", type: "success" });
                         refetch();
                       }}
                     >
-                      Cancelar
+                      Cancel
                     </Button>
                   )}
                 </div>

@@ -57,13 +57,13 @@ export default function Home() {
     if (error || !data) {
       setBusy(false);
       toast.add({
-        title: error?.message ?? "Não foi possível criar a organização.",
+        title: error?.message ?? "Could not create the organization.",
         type: "error",
       });
       return;
     }
     await authClient.organization.setActive({ organizationId: data.id });
-    toast.add({ title: "Organização criada.", type: "success" });
+    toast.add({ title: "Organization created.", type: "success" });
     router.replace(`/${data.slug}`);
   }
 
@@ -86,10 +86,10 @@ export default function Home() {
             <EmptyMedia variant="icon">
               <Building2 />
             </EmptyMedia>
-            <EmptyTitle>Nenhuma organização</EmptyTitle>
+            <EmptyTitle>No organization</EmptyTitle>
             <EmptyDescription>
-              Crie a sua primeira organização para começar, ou peça um convite a
-              alguém do seu time.
+              Create your first organization to get started, or ask a teammate
+              for an invitation.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -99,19 +99,19 @@ export default function Home() {
             >
               <Field>
                 <FieldLabel htmlFor="first-org-name">
-                  Nome da organização
+                  Organization name
                 </FieldLabel>
                 <Input
                   id="first-org-name"
                   autoFocus
-                  placeholder="ex.: Acme Inc"
+                  placeholder="e.g. Acme Inc"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 />
               </Field>
               <Button type="submit" disabled={busy}>
                 {busy && <Spinner data-icon="inline-start" />}
-                {busy ? "Criando…" : "Criar organização"}
+                {busy ? "Creating…" : "Create organization"}
               </Button>
             </form>
           </EmptyContent>

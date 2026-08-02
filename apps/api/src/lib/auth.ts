@@ -102,8 +102,8 @@ export const auth = betterAuth({
       async sendVerificationOTP({ email, otp }) {
         await sendEmail({
           to: email,
-          subject: "Seu código de verificação do Chatbot",
-          text: `Seu código de verificação do Chatbot é ${otp}. Ele expira em 5 minutos.`,
+          subject: "Your Chatbot verification code",
+          text: `Your Chatbot verification code is ${otp}. It expires in 5 minutes.`,
           template: {
             id: env.resendTemplateOtp,
             variables: { OTP_CODE: otp, EXPIRES_MINUTES: 5 },
@@ -119,8 +119,8 @@ export const auth = betterAuth({
         const inviteUrl = `${env.clientOrigin}/accept-invitation/${data.id}`;
         await sendEmail({
           to: data.email,
-          subject: `Você foi convidado para ${data.organization.name} no Chatbot`,
-          text: `Você foi convidado para a organização ${data.organization.name} (papel: ${data.role}). Aceite em: ${inviteUrl}`,
+          subject: `You were invited to ${data.organization.name} on Chatbot`,
+          text: `You were invited to the organization ${data.organization.name} (role: ${data.role}). Accept at: ${inviteUrl}`,
           template: {
             id: env.resendTemplateInvitation,
             variables: {

@@ -8,7 +8,7 @@ export const requireAuth: preHandlerHookHandler = async (request) => {
     headers: fromNodeHeaders(request.headers),
   });
   if (!session) {
-    throw new UnauthorizedError("Não autenticado.");
+    throw new UnauthorizedError("Not authenticated.");
   }
   request.auth = { session: session.session, user: session.user };
 };

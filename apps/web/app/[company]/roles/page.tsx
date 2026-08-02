@@ -44,8 +44,8 @@ import { Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 
 const DEFAULT_ROLES: { role: string; summary: string }[] = [
-  { role: "owner", summary: "Pertence a quem criou a organização. Controle total." },
-  { role: "billing", summary: "Acesso ao gerenciamento de pagamento." },
+  { role: "owner", summary: "For whoever created the organization. Full control." },
+  { role: "billing", summary: "Access to payment management." },
 ];
 
 // Resources an org admin can grant when creating a role at runtime.
@@ -182,7 +182,7 @@ export default function RolesPage() {
   if (!activeOrg) {
     return (
       <p className="text-sm text-muted-foreground">
-        Selecione ou crie uma organização para gerenciar papéis.
+        Select or create an organization to manage roles.
       </p>
     );
   }
@@ -208,7 +208,7 @@ export default function RolesPage() {
       Object.entries(selected).filter(([, actions]) => actions.length > 0)
     );
     if (Object.keys(permission).length === 0) {
-      setError("Selecione ao menos uma permissão para o papel.");
+      setError("Select at least one permission for the role.");
       return;
     }
     setBusy(true);
@@ -220,13 +220,13 @@ export default function RolesPage() {
     });
     setBusy(false);
     if (createError) {
-      setError(createError.message ?? "Não foi possível criar o papel.");
+      setError(createError.message ?? "Could not create the role.");
       return;
     }
     setRoleName("");
     setSelected({});
     setCreateOpen(false);
-    toast.add({ title: "Papel criado.", type: "success" });
+    toast.add({ title: "Role created.", type: "success" });
     void reload();
   }
 
@@ -237,7 +237,7 @@ export default function RolesPage() {
       Object.entries(editSelected).filter(([, actions]) => actions.length > 0)
     );
     if (Object.keys(permission).length === 0) {
-      setEditError("Selecione ao menos uma permissão para o papel.");
+      setEditError("Select at least one permission for the role.");
       return;
     }
     setEditBusy(true);
@@ -255,11 +255,11 @@ export default function RolesPage() {
     });
     setEditBusy(false);
     if (updateError) {
-      setEditError(updateError.message ?? "Não foi possível salvar o papel.");
+      setEditError(updateError.message ?? "Could not save the role.");
       return;
     }
     setEditingRole(null);
-    toast.add({ title: "Papel atualizado.", type: "success" });
+    toast.add({ title: "Role updated.", type: "success" });
     void reload();
   }
 
@@ -273,30 +273,30 @@ export default function RolesPage() {
     setDeleteBusy(false);
     if (deleteError) {
       toast.add({
-        title: deleteError.message ?? "Não foi possível excluir o papel.",
+        title: deleteError.message ?? "Could not delete the role.",
         type: "error",
       });
       return;
     }
     setDeletingRole(null);
-    toast.add({ title: "Papel excluído.", type: "success" });
+    toast.add({ title: "Role deleted.", type: "success" });
     void reload();
   }
 
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">Papéis</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Roles</h1>
         <p className="text-sm text-muted-foreground">
-          Papéis padrão e papéis personalizados de {activeOrg.name}.
+          Default and custom roles for {activeOrg.name}.
         </p>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle>Papéis padrão</CardTitle>
+          <CardTitle>Default roles</CardTitle>
           <CardDescription>
-            Existem em toda organização e não podem ser alterados.
+            These exist in every organization and can&apos;t be changed.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col">
@@ -318,18 +318,18 @@ export default function RolesPage() {
         <CardHeader className="flex-row items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <CardTitle>
-              Papéis personalizados{" "}
+              Custom roles{" "}
               <span className="font-normal text-muted-foreground">
                 ({dynamicRoles.length})
               </span>
             </CardTitle>
             <CardDescription>
-              Criados pelos administradores desta organização.
+              Created by this organization&apos;s admins.
             </CardDescription>
           </div>
           {manages && (
             <Button size="sm" onClick={() => setCreateOpen(true)}>
-              Novo
+              New
             </Button>
           )}
         </CardHeader>
@@ -340,9 +340,9 @@ export default function RolesPage() {
                 <EmptyMedia variant="icon">
                   <ShieldCheck />
                 </EmptyMedia>
-                <EmptyTitle>Nenhum papel personalizado</EmptyTitle>
+                <EmptyTitle>No custom roles</EmptyTitle>
                 <EmptyDescription>
-                  Crie um papel para conceder permissões específicas.
+                  Create a role to grant specific permissions.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -371,7 +371,7 @@ export default function RolesPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Editar papel ${role.role}`}
+                        aria-label={`Edit role ${role.role}`}
                         onClick={() => openEdit(role)}
                       >
                         <Pencil />
@@ -379,7 +379,7 @@ export default function RolesPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Excluir papel ${role.role}`}
+                        aria-label={`Delete role ${role.role}`}
                         onClick={() => setDeletingRole(role)}
                       >
                         <Trash2 />
@@ -406,19 +406,19 @@ export default function RolesPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Criar papel</DialogTitle>
+            <DialogTitle>Create role</DialogTitle>
             <DialogDescription>
-              Escolha um nome e o que esse papel pode fazer.
+              Choose a name and what this role can do.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={createRole}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="role-create-name">Nome do papel</FieldLabel>
+                <FieldLabel htmlFor="role-create-name">Role name</FieldLabel>
                 <Input
                   id="role-create-name"
                   required
-                  placeholder="ex.: suporte"
+                  placeholder="e.g. support"
                   value={roleName}
                   onChange={(e) => setRoleName(e.target.value)}
                 />
@@ -432,11 +432,11 @@ export default function RolesPage() {
                 variant="outline"
                 onClick={() => setCreateOpen(false)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" disabled={busy}>
                 {busy ? <Spinner /> : null}
-                {busy ? "Criando…" : "Criar papel"}
+                {busy ? "Creating…" : "Create role"}
               </Button>
             </DialogFooter>
           </form>
@@ -451,15 +451,15 @@ export default function RolesPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Editar papel</DialogTitle>
+            <DialogTitle>Edit role</DialogTitle>
             <DialogDescription>
-              Ajuste o nome e as permissões do papel.
+              Adjust the role&apos;s name and permissions.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={saveRole}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="role-edit-name">Nome</FieldLabel>
+                <FieldLabel htmlFor="role-edit-name">Name</FieldLabel>
                 <Input
                   id="role-edit-name"
                   required
@@ -481,11 +481,11 @@ export default function RolesPage() {
                 variant="outline"
                 onClick={() => setEditingRole(null)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" disabled={editBusy}>
                 {editBusy ? <Spinner /> : null}
-                {editBusy ? "Salvando…" : "Salvar"}
+                {editBusy ? "Saving…" : "Save"}
               </Button>
             </DialogFooter>
           </form>
@@ -500,18 +500,18 @@ export default function RolesPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Excluir papel?</DialogTitle>
+            <DialogTitle>Delete role?</DialogTitle>
             <DialogDescription>
-              Excluir o papel{" "}
+              Delete the role{" "}
               <span className="font-mono text-foreground">
                 {deletingRole?.role ?? ""}
               </span>
-              ? Esta ação não pode ser desfeita.
+              ? This action can&apos;t be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingRole(null)}>
-              Cancelar
+              Cancel
             </Button>
             <Button
               variant="destructive"
@@ -519,7 +519,7 @@ export default function RolesPage() {
               disabled={deleteBusy}
             >
               {deleteBusy ? <Spinner /> : null}
-              {deleteBusy ? "Excluindo…" : "Excluir"}
+              {deleteBusy ? "Deleting…" : "Delete"}
             </Button>
           </DialogFooter>
         </DialogContent>

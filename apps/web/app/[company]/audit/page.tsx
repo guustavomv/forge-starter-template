@@ -68,7 +68,7 @@ type AuditLog = {
   createdAt: string;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
@@ -158,7 +158,7 @@ function AuditPageContent() {
           const message =
             body && typeof body === "object" && "error" in body
               ? String((body as { error: unknown }).error)
-              : `Não foi possível carregar a auditoria (${response.status}).`;
+              : `Could not load the audit log (${response.status}).`;
           throw new Error(message);
         }
         return body && typeof body === "object" && "logs" in body
@@ -192,16 +192,16 @@ function AuditPageContent() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">Auditoria</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Audit</h1>
         <p className="text-sm text-muted-foreground">
-          Registro global de ações da organização.
+          A global record of the organization&apos;s actions.
         </p>
       </header>
 
       {isOwner && !isPending && (
         <div className="flex flex-wrap items-end gap-3">
           <Field>
-            <FieldLabel htmlFor="audit-action">Ação</FieldLabel>
+            <FieldLabel htmlFor="audit-action">Action</FieldLabel>
             <Select
               value={actionFilter ? actionFilter : null}
               onValueChange={(value) =>
@@ -212,11 +212,11 @@ function AuditPageContent() {
               }
             >
               <SelectTrigger id="audit-action" className="w-fit">
-                <SelectValue placeholder="Todas as ações" />
+                <SelectValue placeholder="All actions" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value={ALL_ACTIONS}>Todas as ações</SelectItem>
+                  <SelectItem value={ALL_ACTIONS}>All actions</SelectItem>
                   {ACTION_OPTIONS.map((action) => (
                     <SelectItem key={action} value={action}>
                       <span className="font-mono">{action}</span>
@@ -227,11 +227,11 @@ function AuditPageContent() {
             </Select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="audit-actor">Autor</FieldLabel>
+            <FieldLabel htmlFor="audit-actor">Actor</FieldLabel>
             <Input
               id="audit-actor"
               className="w-64"
-              placeholder="Buscar por e-mail do autor…"
+              placeholder="Search by actor email…"
               value={actorInput}
               onChange={(e) => setActorInput(e.target.value)}
             />
@@ -266,15 +266,15 @@ function AuditPageContent() {
             <EmptyMedia variant="icon">
               <Lock />
             </EmptyMedia>
-            <EmptyTitle>Acesso restrito</EmptyTitle>
+            <EmptyTitle>Restricted access</EmptyTitle>
             <EmptyDescription>
-              Somente o owner da organização pode ver a auditoria.
+              Only the organization&apos;s owner can view the audit log.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : error ? (
         <Alert variant="destructive">
-          <AlertTitle>Erro ao carregar a auditoria</AlertTitle>
+          <AlertTitle>Error loading the audit log</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : logs.length === 0 ? (
@@ -284,12 +284,12 @@ function AuditPageContent() {
               <ScrollText />
             </EmptyMedia>
             <EmptyTitle>
-              {hasActiveFilters ? "Nenhum evento encontrado" : "Nenhum evento ainda"}
+              {hasActiveFilters ? "No events found" : "No events yet"}
             </EmptyTitle>
             <EmptyDescription>
               {hasActiveFilters
-                ? "Tente ajustar os filtros ou mudar de página."
-                : "As ações da organização aparecerão aqui conforme acontecerem."}
+                ? "Try adjusting the filters or changing pages."
+                : "Organization actions will appear here as they happen."}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -297,7 +297,7 @@ function AuditPageContent() {
         <Card>
           <CardHeader>
             <CardTitle>
-              Eventos recentes{" "}
+              Recent events{" "}
               <span className="font-normal text-muted-foreground">
                 ({total})
               </span>
@@ -307,10 +307,10 @@ function AuditPageContent() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Quando</TableHead>
-                  <TableHead>Ação</TableHead>
-                  <TableHead>Autor</TableHead>
-                  <TableHead>Alvo</TableHead>
+                  <TableHead>When</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Actor</TableHead>
+                  <TableHead>Target</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -352,10 +352,10 @@ function AuditPageContent() {
                   replaceParams({ page: String(page - 1) })
                 }
               >
-                Anterior
+                Previous
               </Button>
               <span className="text-sm text-muted-foreground">
-                Página {page} de {totalPages}
+                Page {page} of {totalPages}
               </span>
               <Button
                 variant="outline"
@@ -365,7 +365,7 @@ function AuditPageContent() {
                   replaceParams({ page: String(page + 1) })
                 }
               >
-                Próxima
+                Next
               </Button>
             </div>
           </CardContent>

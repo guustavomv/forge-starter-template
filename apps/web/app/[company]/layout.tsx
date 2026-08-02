@@ -19,10 +19,10 @@ import {
 import { toast } from "@/components/ui/toast";
 
 const PAGE_TITLES: Record<string, string> = {
-  "": "Visão geral",
-  members: "Membros",
-  roles: "Papéis",
-  audit: "Auditoria",
+  "": "Overview",
+  members: "Members",
+  roles: "Roles",
+  audit: "Audit",
 };
 
 export default function CompanyLayout({
@@ -65,7 +65,7 @@ export default function CompanyLayout({
         syncing.current = null;
         if (error) {
           toast.add({
-            title: "Não foi possível abrir essa organização.",
+            title: "Could not open this organization.",
             type: "error",
           });
           router.replace("/");
@@ -102,7 +102,7 @@ export default function CompanyLayout({
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-4" />
           <span className="text-sm font-medium">
-            {PAGE_TITLES[page] ?? "Visão geral"}
+            {PAGE_TITLES[page] ?? "Overview"}
           </span>
         </header>
         <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">

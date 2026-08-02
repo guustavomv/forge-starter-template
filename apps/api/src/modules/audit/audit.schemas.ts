@@ -2,9 +2,9 @@ import { z } from "zod";
 
 export const listAuditLogsQuerySchema = z.object({
   // Optional on purpose: a missing organizationId must reach requireOrgMember,
-  // which is what produces 400 { error: "organizationId é obrigatório." }.
+  // which is what produces 400 { error: "organizationId is required." }.
   // An empty string is still rejected here with the same message.
-  organizationId: z.string().min(1, "organizationId é obrigatório.").optional(),
+  organizationId: z.string().min(1, "organizationId is required.").optional(),
   page: z.coerce.number().int().positive().default(1).catch(1),
   perPage: z.coerce
     .number()

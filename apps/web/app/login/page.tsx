@@ -84,10 +84,10 @@ function LoginThread() {
     });
     setBusy(false);
     if (sendError) {
-      setError(sendError.message ?? "Não consegui enviar o código. Tente de novo.");
+      setError(sendError.message ?? "I couldn't send the code. Try again.");
       return;
     }
-    toast.add({ title: "Código enviado para o seu e-mail.", type: "success" });
+    toast.add({ title: "Code sent to your email.", type: "success" });
     setStep("otp");
   }
 
@@ -103,7 +103,7 @@ function LoginThread() {
     setBusy(false);
     if (signInError) {
       setOtp("");
-      setError("Esse código não confere ou expirou. Confira o e-mail e tente de novo.");
+      setError("That code didn't match or expired. Check your email and try again.");
       return;
     }
     setStep("done");
@@ -118,30 +118,30 @@ function LoginThread() {
             <div className="flex items-center gap-2">
               <LogoMark className="size-6" />
               <CardTitle className="text-lg font-semibold tracking-tight">
-                Entrar no Chatbot
+                Sign in to Chatbot
               </CardTitle>
             </div>
             <CardDescription>
-              Acesse sua conta com um código de uso único.
+              Access your account with a one-time code.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <BotBubble>
-              Oi! Para entrar, me diga seu e-mail. Eu mando um código de acesso.
+              Hi! To get started, tell me your email and I&apos;ll send you a login code.
             </BotBubble>
 
             {step === "email" ? (
               <form onSubmit={sendOtp} className="flex flex-col gap-2">
                 <Field>
                   <FieldLabel htmlFor="login-email" className="sr-only">
-                    Seu e-mail
+                    Your email
                   </FieldLabel>
                   <Input
                     id="login-email"
                     type="email"
                     required
                     autoFocus
-                    placeholder="voce@empresa.com"
+                    placeholder="you@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -153,7 +153,7 @@ function LoginThread() {
                   disabled={busy}
                 >
                   {busy && <Spinner data-icon="inline-start" />}
-                  {busy ? "Enviando…" : "Enviar"}
+                  {busy ? "Sending…" : "Send"}
                 </Button>
                 {error && <p className="text-sm text-destructive">{error}</p>}
               </form>
@@ -165,8 +165,7 @@ function LoginThread() {
 
             {step !== "email" && (
               <BotBubble>
-                Enviei um código de 6 dígitos para o seu e-mail. Ele expira em 5
-                minutos.
+                I sent a 6-digit code to your email. It expires in 5 minutes.
               </BotBubble>
             )}
 
@@ -192,7 +191,7 @@ function LoginThread() {
                   </InputOTPGroup>
                 </InputOTP>
                 <p className="text-xs text-muted-foreground">
-                  Código enviado para{" "}
+                  Code sent to{" "}
                   <span className="font-mono">{maskEmail(email)}</span>
                 </p>
                 <Button
@@ -202,7 +201,7 @@ function LoginThread() {
                   disabled={busy || otp.length < 6}
                 >
                   {busy && <Spinner data-icon="inline-start" />}
-                  {busy ? "Verificando…" : "Entrar"}
+                  {busy ? "Verifying…" : "Sign in"}
                 </Button>
                 <div className="flex items-center gap-2 pt-1">
                   <Button
@@ -215,7 +214,7 @@ function LoginThread() {
                       setError(null);
                     }}
                   >
-                    Trocar e-mail
+                    Change email
                   </Button>
                   <span aria-hidden className="size-1 rounded-full bg-border" />
                   <Button
@@ -224,19 +223,19 @@ function LoginThread() {
                     size="sm"
                     onClick={() => void sendOtp()}
                   >
-                    Reenviar código
+                    Resend code
                   </Button>
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
               </form>
             )}
 
-            {step === "done" && <BotBubble>Tudo certo! Entrando…</BotBubble>}
+            {step === "done" && <BotBubble>All set! Signing you in…</BotBubble>}
           </CardContent>
         </Card>
 
         <p className="text-center text-xs text-muted-foreground">
-          Enviamos um código de uso único para o seu e-mail. Nada de senhas.
+          We sent a one-time code to your email. No passwords.
         </p>
       </div>
     </main>

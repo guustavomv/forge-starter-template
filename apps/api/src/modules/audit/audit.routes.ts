@@ -26,7 +26,7 @@ export const auditRoutes: FastifyPluginAsyncZod = async (app) => {
         requireOrgMember(),
         requireOrgRole(
           ["owner"],
-          "Somente o owner da organização pode ver a auditoria.",
+          "Only the organization owner can view the audit log.",
         ),
       ],
     },
@@ -35,7 +35,7 @@ export const auditRoutes: FastifyPluginAsyncZod = async (app) => {
       // satisfies the type (schema keeps organizationId optional on purpose).
       const organizationId = request.query.organizationId;
       if (!organizationId) {
-        throw new BadRequestError("organizationId é obrigatório.");
+        throw new BadRequestError("organizationId is required.");
       }
       return listAuditLogs({
         organizationId,

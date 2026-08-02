@@ -42,9 +42,9 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { path: "", label: "Visão geral", icon: LayoutDashboard },
-  { path: "/members", label: "Membros", icon: Users },
-  { path: "/roles", label: "Papéis", icon: ShieldCheck },
+  { path: "", label: "Overview", icon: LayoutDashboard },
+  { path: "/members", label: "Members", icon: Users },
+  { path: "/roles", label: "Roles", icon: ShieldCheck },
 ];
 
 function OrgSwitcher({ company }: { company: string }) {
@@ -70,7 +70,7 @@ function OrgSwitcher({ company }: { company: string }) {
     if (error || !data) {
       setBusy(false);
       toast.add({
-        title: error?.message ?? "Não foi possível criar a organização.",
+        title: error?.message ?? "Could not create the organization.",
         type: "error",
       });
       return;
@@ -78,14 +78,14 @@ function OrgSwitcher({ company }: { company: string }) {
     await authClient.organization.setActive({ organizationId: data.id });
     setName("");
     setCreating(false);
-    toast.add({ title: "Organização criada.", type: "success" });
+    toast.add({ title: "Organization created.", type: "success" });
     setBusy(false);
     router.push(`/${data.slug}`);
   }
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Organizações</SidebarGroupLabel>
+      <SidebarGroupLabel>Organizations</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {organizations?.map((org) => (
@@ -113,12 +113,12 @@ function OrgSwitcher({ company }: { company: string }) {
           <form onSubmit={createOrg} className="flex flex-col gap-2 p-1 pt-1">
             <Field>
               <FieldLabel htmlFor="org-name" className="sr-only">
-                Nome da organização
+                Organization name
               </FieldLabel>
               <Input
                 id="org-name"
                 autoFocus
-                placeholder="Nome da organização"
+                placeholder="Organization name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -126,7 +126,7 @@ function OrgSwitcher({ company }: { company: string }) {
             <div className="flex gap-1.5">
               <Button type="submit" size="sm" disabled={busy}>
                 {busy && <Spinner data-icon="inline-start" />}
-                {busy ? "Criando…" : "Criar"}
+                {busy ? "Creating…" : "Create"}
               </Button>
               <Button
                 type="button"
@@ -134,7 +134,7 @@ function OrgSwitcher({ company }: { company: string }) {
                 variant="ghost"
                 onClick={() => setCreating(false)}
               >
-                Cancelar
+                Cancel
               </Button>
             </div>
           </form>
@@ -143,7 +143,7 @@ function OrgSwitcher({ company }: { company: string }) {
             <SidebarMenuItem>
               <SidebarMenuButton onClick={() => setCreating(true)}>
                 <Plus />
-                <span>Nova organização</span>
+                <span>New organization</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -183,7 +183,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Plataforma</SidebarGroupLabel>
+          <SidebarGroupLabel>Platform</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV.map((item) => (
@@ -204,7 +204,7 @@ export function AppSidebar({
                     render={<Link href={`/${company}/audit`} />}
                   >
                     <ScrollText />
-                    <span>Auditoria</span>
+                    <span>Audit</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
@@ -242,7 +242,7 @@ export function AppSidebar({
                 <DropdownMenuGroup>
                   <DropdownMenuItem variant="destructive" onClick={onSignOut}>
                     <LogOut />
-                    Sair
+                    Sign out
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>

@@ -28,7 +28,7 @@ const envSchema = z.object({
         ctx.addIssue({
           code: "custom",
           path: [field],
-          message: `${variable} é obrigatório em produção.`,
+          message: `${variable} is required in production.`,
         });
       }
     }
@@ -51,7 +51,7 @@ if (!parsed.success) {
   const details = parsed.error.issues
     .map((issue) => `- ${issue.path.join(".")}: ${issue.message}`)
     .join("\n");
-  throw new Error(`Variáveis de ambiente inválidas:\n${details}`);
+  throw new Error(`Invalid environment variables:\n${details}`);
 }
 
 export const env = parsed.data;

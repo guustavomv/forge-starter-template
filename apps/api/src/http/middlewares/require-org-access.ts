@@ -16,7 +16,7 @@ export function requireOrgMember(options?: {
 }): preHandlerHookHandler {
   return async (request) => {
     if (!request.auth) {
-      throw new UnauthorizedError("Não autenticado.");
+      throw new UnauthorizedError("Not authenticated.");
     }
 
     const organizationId =
@@ -26,7 +26,7 @@ export function requireOrgMember(options?: {
       readOrganizationId(request.params);
 
     if (!organizationId) {
-      throw new BadRequestError("organizationId é obrigatório.");
+      throw new BadRequestError("organizationId is required.");
     }
 
     const member = await prisma.member.findFirst({
@@ -34,7 +34,7 @@ export function requireOrgMember(options?: {
     });
 
     if (!member) {
-      throw new ForbiddenError("Você não faz parte desta organização.");
+      throw new ForbiddenError("You are not a member of this organization.");
     }
 
     request.orgMember = {
@@ -54,10 +54,10 @@ export function requireOrgRole(
 ): preHandlerHookHandler {
   return async (request) => {
     if (!request.orgMember) {
-      throw new ForbiddenError(message ?? "Acesso negado.");
+      throw new ForbiddenError(message ?? "Access denied.");
     }
     if (!request.orgMember.roles.some((role) => roles.includes(role))) {
-      throw new ForbiddenError(message ?? "Acesso negado.");
+      throw new ForbiddenError(message ?? "Access denied.");
     }
   };
 }
@@ -68,7 +68,7 @@ export function requireOrgPermission(
 ): preHandlerHookHandler {
   return async (request) => {
     if (!request.auth || !request.orgMember) {
-      throw new ForbiddenError(message ?? "Acesso negado.");
+      throw new ForbiddenError(message ?? "Access denied.");
     }
 
     let granted = false;
@@ -86,7 +86,7 @@ export function requireOrgPermission(
     }
 
     if (!granted) {
-      throw new ForbiddenError(message ?? "Acesso negado.");
+      throw new ForbiddenError(message ?? "Access denied.");
     }
   };
 }

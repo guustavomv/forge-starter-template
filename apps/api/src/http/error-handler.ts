@@ -8,13 +8,13 @@ import { AppError } from "./errors.js";
 export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((error: FastifyError, request, reply) => {
     if (hasZodFastifySchemaValidationErrors(error)) {
-      const message = error.validation[0]?.message ?? "Erro de validação.";
+      const message = error.validation[0]?.message ?? "Validation error.";
       return reply.status(400).send({ error: message, issues: error.validation });
     }
 
     if (isResponseSerializationError(error)) {
       request.log.error(error, "Response serialization error");
-      return reply.status(500).send({ error: "Erro interno do servidor." });
+      return reply.status(500).send({ error: "Internal server error." });
     }
 
     if (error instanceof AppError) {
@@ -37,16 +37,16 @@ export function registerErrorHandler(app: FastifyInstance): void {
       const safeMessage =
         isFrameworkError || error.statusCode === 429
           ? error.message
-          : "Requisição inválida.";
+          : "Invalid request.";
       request.log.warn(error, "Client error");
       return reply.status(error.statusCode).send({ error: safeMessage });
     }
 
     request.log.error(error);
-    return reply.status(500).send({ error: "Erro interno do servidor." });
+    return reply.status(500).send({ error: "Internal server error." });
   });
 
   app.setNotFoundHandler((request, reply) => {
-    reply.status(404).send({ error: "Rota não encontrada." });
+    reply.status(404).send({ error: "Route not found." });
   });
 }
