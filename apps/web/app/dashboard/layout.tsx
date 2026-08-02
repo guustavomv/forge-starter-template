@@ -9,8 +9,19 @@ import {
   useListOrganizations,
   useSession,
 } from "@/lib/auth-client";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ChevronsUpDown, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -18,6 +29,17 @@ const NAV = [
   { href: "/dashboard/members", label: "Membros" },
   { href: "/dashboard/roles", label: "Papéis" },
 ];
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-2 px-2">
+      <span className="relative flex size-2">
+        <span className="relative inline-flex size-2 rounded-full bg-primary" />
+      </span>
+      <span className="text-sm font-semibold tracking-tight">Chatbot</span>
+    </div>
+  );
+}
 
 function OrgSwitcher() {
   const { data: organizations } = useListOrganizations();
@@ -124,6 +146,78 @@ function OrgSwitcher() {
   );
 }
 
+function UserArea({
+  email,
+  onSignOut,
+}: {
+  email: string;
+  onSignOut: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2 px-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <Avatar size="sm">
+          <AvatarFallback>{email.slice(0, 1).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <span className="truncate font-mono text-xs text-muted-foreground">
+          {email}
+        </span>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="icon-sm" aria-label="Menu da conta">
+              <ChevronsUpDown />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem variant="destructive" onClick={onSignOut}>
+            Sair
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function SidebarContent({
+  email,
+  onSignOut,
+}: {
+  email: string;
+  onSignOut: () => void;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex h-full flex-col gap-4">
+      <nav className="flex flex-col gap-0.5">
+        {NAV.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted",
+              pathname === item.href
+                ? "bg-muted font-medium"
+                : "text-muted-foreground"
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <Separator />
+      <OrgSwitcher />
+      <div className="mt-auto">
+        <Separator className="mb-3" />
+        <UserArea email={email} onSignOut={onSignOut} />
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardLayout({
   children,
 }: {
@@ -141,59 +235,53 @@ export default function DashboardLayout({
 
   if (isPending || !session) {
     return (
-      <div className="flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
-        Carregando…
+      <div className="flex min-h-dvh items-center justify-center">
+        <div className="flex w-full max-w-sm flex-col gap-2 px-4">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-2/3" />
+        </div>
       </div>
     );
   }
 
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    router.replace("/login");
+  };
+
   return (
     <div className="flex min-h-dvh bg-background">
-      <aside className="flex w-60 shrink-0 flex-col justify-between border-r bg-sidebar p-3">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-2 px-2 pt-1">
-            <span className="relative flex size-2">
-              <span className="relative inline-flex size-2 rounded-full bg-primary" />
-            </span>
-            <span className="text-sm font-semibold tracking-tight">
-              Chatbot
-            </span>
-          </div>
-          <nav className="flex flex-col gap-0.5">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted",
-                  pathname === item.href
-                    ? "bg-muted font-medium"
-                    : "text-muted-foreground"
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <OrgSwitcher />
-        </div>
-        <div className="flex items-center justify-between gap-2 border-t px-2 pt-3">
-          <span className="truncate font-mono text-xs text-muted-foreground">
-            {session.user.email}
-          </span>
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={async () => {
-              await authClient.signOut();
-              router.replace("/login");
-            }}
-          >
-            Sair
-          </Button>
+      <aside className="hidden w-60 shrink-0 flex-col gap-4 border-r bg-sidebar p-3 md:flex">
+        <Brand />
+        <div className="flex flex-1 flex-col">
+          <SidebarContent
+            email={session.user.email}
+            onSignOut={handleSignOut}
+          />
         </div>
       </aside>
-      <main className="min-w-0 flex-1 p-8">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:hidden">
+          <Brand />
+          <Sheet>
+            <SheetTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label="Abrir menu">
+                  <Menu />
+                </Button>
+              }
+            />
+            <SheetContent side="left" className="w-72 p-4">
+              <SidebarContent
+                email={session.user.email}
+                onSignOut={handleSignOut}
+              />
+            </SheetContent>
+          </Sheet>
+        </header>
+        <main className="min-w-0 flex-1 p-4 sm:p-8">{children}</main>
+      </div>
     </div>
   );
 }

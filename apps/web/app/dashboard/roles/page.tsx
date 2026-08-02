@@ -15,6 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Trash2 } from "lucide-react";
 
 const DEFAULT_ROLES: { role: string; summary: string }[] = [
   { role: "owner", summary: "Pertence a quem criou a organização. Controle total." },
@@ -53,7 +56,27 @@ export default function RolesPage() {
   }, [reload]);
 
   if (isPending) {
-    return <p className="text-sm text-muted-foreground">Carregando…</p>;
+    return (
+      <div className="flex max-w-3xl flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-5 w-36" />
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="h-6 w-16 rounded-full" />
+                <Skeleton className="h-4 w-48" />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
   if (!activeOrg) {
     return (
@@ -103,7 +126,7 @@ export default function RolesPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <header>
-        <h1 className="text-lg font-semibold tracking-tight">Papéis</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Papéis</h1>
         <p className="text-sm text-muted-foreground">
           Papéis padrão e papéis personalizados de {activeOrg.name}.
         </p>
@@ -116,16 +139,16 @@ export default function RolesPage() {
             Existem em toda organização e não podem ser alterados.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col divide-y">
-          {DEFAULT_ROLES.map(({ role, summary }) => (
-            <div
-              key={role}
-              className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
-            >
-              <Badge variant="secondary" className="w-16 justify-center">
-                {role}
-              </Badge>
-              <p className="text-sm text-muted-foreground">{summary}</p>
+        <CardContent className="flex flex-col">
+          {DEFAULT_ROLES.map(({ role, summary }, index) => (
+            <div key={role} className="flex flex-col">
+              <div className="flex items-center gap-3 py-2.5">
+                <Badge variant="secondary" className="w-16 justify-center">
+                  {role}
+                </Badge>
+                <p className="text-sm text-muted-foreground">{summary}</p>
+              </div>
+              {index < DEFAULT_ROLES.length - 1 && <Separator />}
             </div>
           ))}
         </CardContent>
@@ -154,18 +177,23 @@ export default function RolesPage() {
               key={role.id}
               className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
             >
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 <Badge>{role.role}</Badge>
-                <p className="truncate font-mono text-xs text-muted-foreground">
-                  {Object.entries(role.permission)
-                    .map(([resource, actions]) => `${resource}: ${actions.join(", ")}`)
-                    .join(" · ")}
-                </p>
+                {Object.entries(role.permission).map(([resource, actions]) => (
+                  <span
+                    key={resource}
+                    className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
+                  >
+                    {resource}: {actions.join(", ")}
+                  </span>
+                ))}
               </div>
               {manages && (
                 <Button
-                  size="xs"
-                  variant="destructive"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Excluir papel"
+                  className="shrink-0"
                   onClick={async () => {
                     await authClient.organization.deleteRole({
                       roleName: role.role,
@@ -174,7 +202,7 @@ export default function RolesPage() {
                     void reload();
                   }}
                 >
-                  Excluir
+                  <Trash2 />
                 </Button>
               )}
             </div>
@@ -202,33 +230,35 @@ export default function RolesPage() {
                   onChange={(e) => setRoleName(e.target.value)}
                 />
               </div>
-              {Object.entries(GRANTABLE).map(([resource, actions]) => (
-                <fieldset key={resource} className="flex flex-col gap-2">
-                  <legend className="pb-1 font-mono text-xs text-muted-foreground">
-                    {resource}
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {actions.map((action) => {
-                      const active = (selected[resource] ?? []).includes(action);
-                      return (
-                        <button
-                          key={action}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => toggle(resource, action)}
-                          className={
-                            active
-                              ? "rounded-lg bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground"
-                              : "rounded-lg border border-input px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted"
-                          }
-                        >
-                          {action}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-              ))}
+              <div className="flex flex-col gap-3">
+                {Object.entries(GRANTABLE).map(([resource, actions]) => (
+                  <fieldset key={resource} className="flex flex-col gap-1.5">
+                    <legend className="font-mono text-xs text-muted-foreground">
+                      {resource}
+                    </legend>
+                    <div className="flex flex-wrap gap-1.5">
+                      {actions.map((action) => {
+                        const active = (selected[resource] ?? []).includes(action);
+                        return (
+                          <button
+                            key={action}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => toggle(resource, action)}
+                            className={
+                              active
+                                ? "rounded-lg bg-primary px-2.5 py-1 font-mono text-xs text-primary-foreground"
+                                : "rounded-lg border border-input px-2.5 py-1 font-mono text-xs text-muted-foreground hover:bg-muted"
+                            }
+                          >
+                            {action}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
               <div>
                 <Button type="submit" disabled={busy}>
                   {busy ? "Criando…" : "Criar papel"}

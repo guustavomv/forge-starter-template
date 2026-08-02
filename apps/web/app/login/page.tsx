@@ -92,9 +92,9 @@ function LoginThread() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
-        <header className="mb-8 flex items-center gap-2.5">
+        <header className="mb-6 flex items-center gap-2.5">
           <span className="relative flex size-2.5">
             <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
             <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
@@ -120,7 +120,12 @@ function LoginThread() {
                 className="max-w-[70%] rounded-2xl rounded-br-sm"
                 aria-label="Seu e-mail"
               />
-              <Button type="submit" disabled={busy} className="rounded-2xl">
+              <Button
+                type="submit"
+                size="lg"
+                disabled={busy}
+                className="rounded-2xl"
+              >
                 {busy ? "Enviando…" : "Enviar"}
               </Button>
             </form>
@@ -152,6 +157,7 @@ function LoginThread() {
               />
               <Button
                 type="submit"
+                size="lg"
                 disabled={busy || otp.length < 6}
                 className="rounded-2xl"
               >

@@ -81,10 +81,12 @@ export default function AcceptInvitationPage({
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Convite para organização</CardTitle>
+          <CardTitle className="text-xl font-semibold tracking-tight">
+            Convite para organização
+          </CardTitle>
           <CardDescription>
             {invitation
               ? `Você foi convidado para ${invitation.organizationName}.`

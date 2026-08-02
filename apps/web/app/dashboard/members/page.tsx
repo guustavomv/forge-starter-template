@@ -14,36 +14,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-function RoleSelect({
-  value,
-  onChange,
-  roleNames,
-  disabled,
-  id,
-}: {
-  value: string;
-  onChange: (role: string) => void;
-  roleNames: string[];
-  disabled?: boolean;
-  id?: string;
-}) {
-  return (
-    <select
-      id={id}
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
-    >
-      {roleNames.map((role) => (
-        <option key={role} value={role}>
-          {role}
-        </option>
-      ))}
-    </select>
-  );
-}
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MoreHorizontal } from "lucide-react";
 
 export default function MembersPage() {
   const { data: session } = useSession();
@@ -71,7 +65,31 @@ export default function MembersPage() {
   }, [activeOrg]);
 
   if (isPending) {
-    return <p className="text-sm text-muted-foreground">Carregando…</p>;
+    return (
+      <div className="flex max-w-4xl flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-5 w-40" />
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="size-8 rounded-full" />
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-56" />
+                </div>
+                <Skeleton className="h-8 w-24" />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
   if (!activeOrg) {
     return (
@@ -101,9 +119,9 @@ export default function MembersPage() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex max-w-4xl flex-col gap-6">
       <header>
-        <h1 className="text-lg font-semibold tracking-tight">Membros</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Membros</h1>
         <p className="text-sm text-muted-foreground">
           Quem faz parte de {activeOrg.name} e convites em aberto.
         </p>
@@ -132,12 +150,23 @@ export default function MembersPage() {
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="invite-role">Papel</Label>
-                <RoleSelect
-                  id="invite-role"
+                <Select
                   value={inviteRole}
-                  onChange={setInviteRole}
-                  roleNames={roleNames.filter((r) => r !== "owner")}
-                />
+                  onValueChange={(role) => setInviteRole(role ?? "")}
+                >
+                  <SelectTrigger id="invite-role" className="w-fit">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roleNames
+                      .filter((r) => r !== "owner")
+                      .map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {role}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
               </div>
               <Button type="submit" disabled={busy}>
                 {busy ? "Enviando…" : "Enviar convite"}
@@ -159,66 +188,118 @@ export default function MembersPage() {
             </span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col divide-y">
-          {activeOrg.members.map((member) => {
-            const isSelf = member.userId === session?.user.id;
-            const isOwner = member.role.split(",").includes("owner");
-            return (
-              <div
-                key={member.id}
-                className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm">
-                    {member.user.name || member.user.email}
-                    {isSelf && (
-                      <span className="ml-1.5 text-xs text-muted-foreground">
-                        (você)
-                      </span>
-                    )}
-                  </p>
-                  <p className="truncate font-mono text-xs text-muted-foreground">
-                    {member.user.email}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {manages && !isOwner && !isSelf ? (
-                    <>
-                      <RoleSelect
-                        value={member.role}
-                        roleNames={roleNames.filter((r) => r !== "owner")}
-                        onChange={async (role) => {
-                          await authClient.organization.updateMemberRole({
-                            memberId: member.id,
-                            role: role as "member",
-                            organizationId: activeOrg.id,
-                          });
-                          refetch();
-                        }}
-                      />
-                      <Button
-                        size="xs"
-                        variant="destructive"
-                        onClick={async () => {
-                          await authClient.organization.removeMember({
-                            memberIdOrEmail: member.id,
-                            organizationId: activeOrg.id,
-                          });
-                          refetch();
-                        }}
-                      >
-                        Remover
-                      </Button>
-                    </>
-                  ) : (
-                    <Badge variant={isOwner ? "default" : "secondary"}>
-                      {member.role}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Membro</TableHead>
+                <TableHead>Papel</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Ações</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {activeOrg.members.map((member) => {
+                const isSelf = member.userId === session?.user.id;
+                const isOwner = member.role.split(",").includes("owner");
+                const editable = manages && !isOwner && !isSelf;
+                const initial = (
+                  member.user.name || member.user.email
+                ).charAt(0).toUpperCase();
+                return (
+                  <TableRow key={member.id}>
+                    <TableCell>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar>
+                          <AvatarFallback>{initial}</AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm">
+                            {member.user.name || member.user.email}
+                            {isSelf && (
+                              <span className="ml-1.5 text-xs text-muted-foreground">
+                                (você)
+                              </span>
+                            )}
+                          </p>
+                          <p className="truncate font-mono text-xs text-muted-foreground">
+                            {member.user.email}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {editable ? (
+                        <Select
+                          value={member.role}
+                          onValueChange={async (role) => {
+                            await authClient.organization.updateMemberRole({
+                              memberId: member.id,
+                              role: role as "member",
+                              organizationId: activeOrg.id,
+                            });
+                            refetch();
+                          }}
+                        >
+                          <SelectTrigger size="sm" className="w-fit">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {roleNames
+                              .filter((r) => r !== "owner")
+                              .map((role) => (
+                                <SelectItem key={role} value={role}>
+                                  {role}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Badge
+                          variant={isOwner ? "default" : "secondary"}
+                          className="whitespace-nowrap"
+                        >
+                          {member.role}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {editable && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Abrir menu de ações"
+                              >
+                                <MoreHorizontal />
+                              </Button>
+                            }
+                          />
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={async () => {
+                                await authClient.organization.removeMember({
+                                  memberIdOrEmail: member.id,
+                                  organizationId: activeOrg.id,
+                                });
+                                refetch();
+                              }}
+                            >
+                              Remover
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
@@ -244,9 +325,9 @@ export default function MembersPage() {
             >
               <div className="min-w-0">
                 <p className="truncate font-mono text-sm">{invitation.email}</p>
-                <p className="text-xs text-muted-foreground">
-                  papel: {invitation.role ?? "member"}
-                </p>
+                <Badge variant="secondary" className="mt-1">
+                  {invitation.role ?? "member"}
+                </Badge>
               </div>
               {manages && (
                 <Button

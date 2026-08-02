@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -21,7 +22,33 @@ export default function DashboardPage() {
     activeOrg?.invitations.filter((inv) => inv.status === "pending") ?? [];
 
   if (isPending) {
-    return <p className="text-sm text-muted-foreground">Carregando…</p>;
+    return (
+      <div className="flex max-w-3xl flex-col gap-6">
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Card key={index}>
+              <CardHeader className="gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-7 w-14" />
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+        <Card>
+          <CardHeader className="gap-2">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-4 w-56" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-5 w-64" />
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   if (!activeOrg) {
@@ -37,16 +64,16 @@ export default function DashboardPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <header>
-        <h1 className="text-lg font-semibold tracking-tight">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-xl font-semibold tracking-tight">
           {activeOrg.name}
         </h1>
-        <p className="font-mono text-xs text-muted-foreground">
-          {activeOrg.slug}
+        <p className="text-sm text-muted-foreground">
+          Visão geral de <span className="font-mono">{activeOrg.slug}</span>.
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader>
             <CardDescription>Seu papel</CardDescription>
