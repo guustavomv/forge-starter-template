@@ -16,6 +16,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Visão geral",
   "/dashboard/members": "Membros",
   "/dashboard/roles": "Papéis",
+  "/dashboard/audit": "Auditoria",
 };
 
 export default function DashboardLayout({

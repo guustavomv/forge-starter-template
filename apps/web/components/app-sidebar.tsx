@@ -7,7 +7,9 @@ import {
   authClient,
   useActiveOrganization,
   useListOrganizations,
+  useSession,
 } from "@/lib/auth-client";
+import { canManage } from "@/lib/org";
 import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -35,7 +37,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ChevronsUpDown, LayoutDashboard, LogOut, Plus, ShieldCheck, Users } from "lucide-react";
+import { ChevronsUpDown, LayoutDashboard, LogOut, Plus, ScrollText, ShieldCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -163,6 +165,12 @@ export function AppSidebar({
   onSignOut: () => void;
 }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const { data: activeOrg } = useActiveOrganization();
+  const me = activeOrg?.members.find(
+    (member) => member.userId === session?.user.id
+  );
+  const isOwner = canManage(me?.role);
 
   return (
     <Sidebar collapsible="offcanvas">
@@ -191,6 +199,17 @@ export function AppSidebar({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              {isOwner && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname === "/dashboard/audit"}
+                    render={<Link href="/dashboard/audit" />}
+                  >
+                    <ScrollText />
+                    <span>Auditoria</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

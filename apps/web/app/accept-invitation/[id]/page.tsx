@@ -94,24 +94,25 @@ export default function AcceptInvitationPage({
         <Logo />
         <Card className="w-full">
           <CardHeader>
-            <CardTitle className="text-xl font-semibold tracking-tight">
+            <CardTitle className="text-lg font-semibold tracking-tight">
               Convite para organização
             </CardTitle>
             <CardDescription>
-              {invitation
-                ? `Você foi convidado para ${invitation.organizationName}.`
-                : null}
+              Você foi convidado a participar do Chatbot.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {!invitation && !error && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
                 <Spinner />
                 Carregando convite…
               </div>
             )}
             {invitation && (
               <>
+                <p className="text-lg font-semibold tracking-tight">
+                  {invitation.organizationName}
+                </p>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">Papel:</span>
                   <Badge>{invitation.role}</Badge>
