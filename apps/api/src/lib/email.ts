@@ -19,10 +19,16 @@ export type EmailMessage = {
 /**
  * Send an email via Resend when RESEND_API_KEY is set.
  * Without a key, logs the full message (OTP / invitation link) with a
- * "[email:fallback]" prefix so the OTP flow stays testable locally.
+ * "[email:fallback]" prefix so the OTP flow stays testable locally. That
+ * fallback prints secrets, so it is refused outside development.
  */
 export async function sendEmail(message: EmailMessage): Promise<void> {
   if (!env.resendApiKey) {
+    if (env.nodeEnv === "production") {
+      throw new Error(
+        "RESEND_API_KEY não configurado: envio de e-mail indisponível.",
+      );
+    }
     console.log(
       "[email:fallback]",
       JSON.stringify(

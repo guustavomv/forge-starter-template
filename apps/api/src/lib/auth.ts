@@ -8,7 +8,7 @@ import {
   defaultStatements,
 } from "better-auth/plugins/organization/access";
 import { env } from "../env.js";
-import { AUDITED_PATHS, recordAuditEvent } from "./audit.js";
+import { AUDITED_PATHS, recordAuditEvent } from "../modules/audit/audit-recorder.js";
 import { sendEmail } from "./email.js";
 import { prisma } from "./prisma.js";
 

@@ -1,4 +1,4 @@
-import { prisma } from "./prisma.js";
+import { prisma } from "../../lib/prisma.js";
 
 /** Auth routes worth a global audit trail, mapped to stable action names. */
 export const AUDITED_PATHS: Record<string, string> = {
@@ -25,11 +25,46 @@ export type AuditEvent = {
 };
 
 /**
+ * Keys allowed to be persisted from request metadata. Everything else — otp,
+ * password, token, code, secret, headers, ... — is dropped before reaching
+ * the database.
+ */
+const AUDIT_METADATA_ALLOWLIST = [
+  "email",
+  "role",
+  "roleName",
+  "name",
+  "memberId",
+  "invitationId",
+  "organizationId",
+  "permission",
+  "slug",
+] as const;
+
+function sanitizeMetadata(metadata: unknown): unknown {
+  if (metadata === undefined || metadata === null || typeof metadata !== "object") {
+    return metadata;
+  }
+  const source = metadata as Record<string, unknown>;
+  const sanitized: Record<string, unknown> = {};
+  for (const key of AUDIT_METADATA_ALLOWLIST) {
+    if (key in source) {
+      sanitized[key] = source[key];
+    }
+  }
+  return sanitized;
+}
+
+/**
  * Persist an audit event. Never throws — an audit failure must not break
  * the request that triggered it.
  */
 export async function recordAuditEvent(event: AuditEvent): Promise<void> {
   try {
+    const metadata =
+      event.metadata === undefined
+        ? undefined
+        : JSON.parse(JSON.stringify(sanitizeMetadata(event.metadata)));
     await prisma.auditLog.create({
       data: {
         action: event.action,
@@ -37,10 +72,7 @@ export async function recordAuditEvent(event: AuditEvent): Promise<void> {
         actorId: event.actorId ?? null,
         actorEmail: event.actorEmail ?? null,
         target: event.target ?? null,
-        metadata:
-          event.metadata === undefined
-            ? undefined
-            : JSON.parse(JSON.stringify(event.metadata)),
+        metadata,
       },
     });
   } catch (error) {
