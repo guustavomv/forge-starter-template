@@ -23,23 +23,13 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronsUpDown, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
 
 const NAV = [
   { href: "/dashboard", label: "Visão geral" },
   { href: "/dashboard/members", label: "Membros" },
   { href: "/dashboard/roles", label: "Papéis" },
 ];
-
-function Brand() {
-  return (
-    <div className="flex items-center gap-2 px-2">
-      <span className="relative flex size-2">
-        <span className="relative inline-flex size-2 rounded-full bg-primary" />
-      </span>
-      <span className="text-sm font-semibold tracking-tight">Chatbot</span>
-    </div>
-  );
-}
 
 function OrgSwitcher() {
   const { data: organizations } = useListOrganizations();
@@ -253,7 +243,7 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-dvh bg-background">
       <aside className="hidden w-60 shrink-0 flex-col gap-4 border-r bg-sidebar p-3 md:flex">
-        <Brand />
+        <Logo className="px-2" />
         <div className="flex flex-1 flex-col">
           <SidebarContent
             email={session.user.email}
@@ -263,7 +253,7 @@ export default function DashboardLayout({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:hidden">
-          <Brand />
+          <Logo className="px-2" />
           <Sheet>
             <SheetTrigger
               render={

@@ -3,6 +3,7 @@
 import { Suspense, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -95,10 +96,7 @@ function LoginThread() {
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
         <header className="mb-6 flex items-center gap-2.5">
-          <span className="relative flex size-2.5">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
-          </span>
+          <LogoMark className="size-6" />
           <h1 className="text-base font-semibold tracking-tight">Chatbot</h1>
           <span className="text-xs text-muted-foreground">online</span>
         </header>

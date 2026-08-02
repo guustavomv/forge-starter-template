@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient, useSession } from "@/lib/auth-client";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -81,7 +82,8 @@ export default function AcceptInvitationPage({
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background px-4 py-10">
+      <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-xl font-semibold tracking-tight">
