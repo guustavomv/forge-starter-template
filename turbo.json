@@ -12,7 +12,9 @@
     "RESEND_FROM",
     "RESEND_TEMPLATE_OTP",
     "RESEND_TEMPLATE_INVITATION",
-    "NEXT_PUBLIC_API_URL"
+    "NEXT_PUBLIC_API_URL",
+    "LOG_LEVEL",
+    "LOG_PRETTY"
   ],
   "tasks": {
     "build": {
