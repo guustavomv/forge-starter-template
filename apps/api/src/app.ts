@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import { fromNodeHeaders } from "better-auth/node";
 import { env } from "./env.js";
 import { auth } from "./lib/auth.js";
+import { prisma } from "./lib/prisma.js";
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -14,6 +15,37 @@ export function buildApp() {
   app.register(cors, {
     origin: env.clientOrigin,
     credentials: true,
+  });
+
+  // Global audit trail for an organization. Owner-only.
+  app.get("/audit-logs", async (request, reply) => {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    });
+    if (!session) {
+      return reply.status(401).send({ error: "Não autenticado." });
+    }
+
+    const { organizationId } = request.query as { organizationId?: string };
+    if (!organizationId) {
+      return reply.status(400).send({ error: "organizationId é obrigatório." });
+    }
+
+    const member = await prisma.member.findFirst({
+      where: { organizationId, userId: session.user.id },
+    });
+    if (!member || !member.role.split(",").includes("owner")) {
+      return reply.status(403).send({
+        error: "Somente o owner da organização pode ver a auditoria.",
+      });
+    }
+
+    const logs = await prisma.auditLog.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+    return { logs };
   });
 
   app.route({

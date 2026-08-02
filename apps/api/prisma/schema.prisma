@@ -134,3 +134,16 @@ model Invitation {
   @@index([email])
   @@map("invitation")
 }
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String?
+  actorId        String?
+  actorEmail     String?
+  action         String
+  target         String?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@map("auditLog")
+}

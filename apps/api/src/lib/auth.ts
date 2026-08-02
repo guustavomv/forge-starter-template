@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { emailOTP, organization } from "better-auth/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 import {
@@ -7,6 +8,7 @@ import {
   defaultStatements,
 } from "better-auth/plugins/organization/access";
 import { env } from "../env.js";
+import { AUDITED_PATHS, recordAuditEvent } from "./audit.js";
 import { sendEmail } from "./email.js";
 import { prisma } from "./prisma.js";
 
@@ -44,6 +46,57 @@ export const auth = betterAuth({
   trustedOrigins: [env.clientOrigin],
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: { enabled: false },
+  hooks: {
+    // Global audit trail: record every relevant auth/org mutation.
+    after: createAuthMiddleware(async (ctx) => {
+      const action = AUDITED_PATHS[ctx.path];
+      if (!action) return;
+
+      let user = ctx.context.newSession?.user ?? ctx.context.session?.user;
+      if (!user) {
+        // Org routes don't populate ctx.context.session in after-hooks;
+        // resolve the session from the request cookies instead.
+        const session = await getSessionFromCtx(ctx).catch(() => null);
+        user = session?.user;
+      }
+      const body = (ctx.body ?? {}) as Record<string, unknown>;
+      const returned = ctx.context.returned as
+        | Record<string, unknown>
+        | undefined;
+
+      const organizationId =
+        (typeof body.organizationId === "string" && body.organizationId) ||
+        (typeof returned?.organizationId === "string" &&
+          returned.organizationId) ||
+        (action === "org.create" &&
+          typeof returned?.id === "string" &&
+          returned.id) ||
+        (typeof (returned?.invitation as Record<string, unknown> | undefined)
+          ?.organizationId === "string" &&
+          ((returned?.invitation as Record<string, unknown>)
+            .organizationId as string)) ||
+        (typeof (returned?.member as Record<string, unknown> | undefined)
+          ?.organizationId === "string" &&
+          ((returned?.member as Record<string, unknown>)
+            .organizationId as string)) ||
+        null;
+
+      const target =
+        [body.email, body.roleName, body.role, body.name, body.memberId]
+          .find((value): value is string => typeof value === "string") ?? null;
+
+      await recordAuditEvent({
+        action,
+        organizationId,
+        actorId: user?.id ?? null,
+        actorEmail: user?.email ?? (typeof body.email === "string" ? body.email : null),
+        target,
+        metadata: Object.keys(body).length
+          ? { ...body, otp: undefined }
+          : undefined,
+      });
+    }),
+  },
   plugins: [
     emailOTP({
       async sendVerificationOTP({ email, otp }) {
