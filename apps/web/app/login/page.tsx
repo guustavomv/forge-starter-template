@@ -64,7 +64,8 @@ function UserBubble({ children }: { children: React.ReactNode }) {
 function LoginThread() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/dashboard";
+  // "/" resolves the company slug and forwards to /{company}.
+  const redirect = searchParams.get("redirect") ?? "/";
 
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");

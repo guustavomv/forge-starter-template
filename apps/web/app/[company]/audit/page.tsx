@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActiveOrganization, useSession } from "@/lib/auth-client";
 import { canManage } from "@/lib/org";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -84,6 +84,7 @@ function parsePage(raw: string | null): number {
 
 function AuditPageContent() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const page = parsePage(searchParams.get("page"));
@@ -118,9 +119,9 @@ function AuditPageContent() {
         else params.set(key, value);
       }
       const qs = params.toString();
-      router.replace(qs ? `/dashboard/audit?${qs}` : "/dashboard/audit");
+      router.replace(qs ? `${pathname}?${qs}` : pathname);
     },
-    [router, searchParams]
+    [router, pathname, searchParams]
   );
 
   // Keep the local input in sync when the URL's actor param changes

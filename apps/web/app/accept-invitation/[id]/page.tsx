@@ -80,14 +80,14 @@ export default function AcceptInvitationPage({
       });
     }
     toast.success("Convite aceito.");
-    router.replace("/dashboard");
+    router.replace("/");
   }
 
   async function reject() {
     setBusy(true);
     await authClient.organization.rejectInvitation({ invitationId: id });
     setBusy(false);
-    router.replace("/dashboard");
+    router.replace("/");
   }
 
   return (

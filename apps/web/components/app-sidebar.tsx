@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   authClient,
   useActiveOrganization,
@@ -42,26 +42,17 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
-  { href: "/dashboard/members", label: "Membros", icon: Users },
-  { href: "/dashboard/roles", label: "Papéis", icon: ShieldCheck },
+  { path: "", label: "Visão geral", icon: LayoutDashboard },
+  { path: "/members", label: "Membros", icon: Users },
+  { path: "/roles", label: "Papéis", icon: ShieldCheck },
 ];
 
-function OrgSwitcher() {
+function OrgSwitcher({ company }: { company: string }) {
+  const router = useRouter();
   const { data: organizations } = useListOrganizations();
-  const { data: activeOrg } = useActiveOrganization();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!activeOrg && organizations && organizations.length > 0) {
-      const first = organizations[0];
-      if (first) {
-        void authClient.organization.setActive({ organizationId: first.id });
-      }
-    }
-  }, [activeOrg, organizations]);
 
   async function createOrg(event: React.FormEvent) {
     event.preventDefault();
@@ -86,6 +77,7 @@ function OrgSwitcher() {
     setCreating(false);
     toast.success("Organização criada.");
     setBusy(false);
+    router.push(`/${data.slug}`);
   }
 
   return (
@@ -96,17 +88,13 @@ function OrgSwitcher() {
           {organizations?.map((org) => (
             <SidebarMenuItem key={org.id}>
               <SidebarMenuButton
-                isActive={org.id === activeOrg?.id}
-                onClick={() =>
-                  void authClient.organization.setActive({
-                    organizationId: org.id,
-                  })
-                }
+                isActive={org.slug === company}
+                onClick={() => router.push(`/${org.slug}`)}
               >
                 <span
                   className={cn(
                     "flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold uppercase",
-                    org.id === activeOrg?.id
+                    org.slug === company
                       ? "bg-primary text-primary-foreground"
                       : "bg-secondary text-secondary-foreground"
                   )}
@@ -163,9 +151,11 @@ function OrgSwitcher() {
 }
 
 export function AppSidebar({
+  company,
   email,
   onSignOut,
 }: {
+  company: string;
   email: string;
   onSignOut: () => void;
 }) {
@@ -182,7 +172,7 @@ export function AppSidebar({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/dashboard" />}>
+            <SidebarMenuButton size="lg" render={<Link href={`/${company}`} />}>
               <Logo />
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -194,10 +184,10 @@ export function AppSidebar({
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.path}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    render={<Link href={item.href} />}
+                    isActive={pathname === `/${company}${item.path}`}
+                    render={<Link href={`/${company}${item.path}`} />}
                   >
                     <item.icon />
                     <span>{item.label}</span>
@@ -207,8 +197,8 @@ export function AppSidebar({
               {isOwner && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={pathname === "/dashboard/audit"}
-                    render={<Link href="/dashboard/audit" />}
+                    isActive={pathname === `/${company}/audit`}
+                    render={<Link href={`/${company}/audit`} />}
                   >
                     <ScrollText />
                     <span>Auditoria</span>
@@ -218,7 +208,7 @@ export function AppSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <OrgSwitcher />
+        <OrgSwitcher company={company} />
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
