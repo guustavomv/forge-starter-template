@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import { CircleAlert } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 type InvitationDetails = {
   id: string;
@@ -79,7 +79,7 @@ export default function AcceptInvitationPage({
         organizationId: data.invitation.organizationId,
       });
     }
-    toast.success("Convite aceito.");
+    toast.add({ title: "Convite aceito.", type: "success" });
     router.replace("/");
   }
 

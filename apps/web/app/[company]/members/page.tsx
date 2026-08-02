@@ -48,7 +48,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Mail, MoreHorizontal, Send } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 export default function MembersPage() {
   const { data: session } = useSession();
@@ -157,7 +157,7 @@ export default function MembersPage() {
       return;
     }
     setInviteEmail("");
-    toast.success("Convite enviado.");
+    toast.add({ title: "Convite enviado.", type: "success" });
     refetch();
   }
 
@@ -289,13 +289,18 @@ export default function MembersPage() {
                                 organizationId: activeOrg.id,
                               });
                             if (roleError) {
-                              toast.error(
-                                roleError.message ??
-                                  "Não foi possível alterar o papel."
-                              );
+                              toast.add({
+                                title:
+                                  roleError.message ??
+                                  "Não foi possível alterar o papel.",
+                                type: "error",
+                              });
                               return;
                             }
-                            toast.success("Papel do membro alterado.");
+                            toast.add({
+                              title: "Papel do membro alterado.",
+                              type: "success",
+                            });
                             refetch();
                           }}
                         >
@@ -348,13 +353,18 @@ export default function MembersPage() {
                                       organizationId: activeOrg.id,
                                     });
                                   if (removeError) {
-                                    toast.error(
-                                      removeError.message ??
-                                        "Não foi possível remover o membro."
-                                    );
+                                    toast.add({
+                                      title:
+                                        removeError.message ??
+                                        "Não foi possível remover o membro.",
+                                      type: "error",
+                                    });
                                     return;
                                   }
-                                  toast.success("Membro removido.");
+                                  toast.add({
+                                    title: "Membro removido.",
+                                    type: "success",
+                                  });
                                   refetch();
                                 }}
                               >
@@ -421,13 +431,15 @@ export default function MembersPage() {
                             invitationId: invitation.id,
                           });
                         if (cancelError) {
-                          toast.error(
-                            cancelError.message ??
-                              "Não foi possível cancelar o convite."
-                          );
+                          toast.add({
+                            title:
+                              cancelError.message ??
+                              "Não foi possível cancelar o convite.",
+                            type: "error",
+                          });
                           return;
                         }
-                        toast.success("Convite cancelado.");
+                        toast.add({ title: "Convite cancelado.", type: "success" });
                         refetch();
                       }}
                     >

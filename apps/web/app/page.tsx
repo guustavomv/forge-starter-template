@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient, useListOrganizations, useSession } from "@/lib/auth-client";
 import { Building2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 /**
  * Entry point: resolves which company the user lands on. Every authenticated
@@ -56,11 +56,14 @@ export default function Home() {
     });
     if (error || !data) {
       setBusy(false);
-      toast.error(error?.message ?? "Não foi possível criar a organização.");
+      toast.add({
+        title: error?.message ?? "Não foi possível criar a organização.",
+        type: "error",
+      });
       return;
     }
     await authClient.organization.setActive({ organizationId: data.id });
-    toast.success("Organização criada.");
+    toast.add({ title: "Organização criada.", type: "success" });
     router.replace(`/${data.slug}`);
   }
 

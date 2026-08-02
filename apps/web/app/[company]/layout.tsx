@@ -16,7 +16,7 @@ import {
   useListOrganizations,
   useSession,
 } from "@/lib/auth-client";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 const PAGE_TITLES: Record<string, string> = {
   "": "Visão geral",
@@ -64,7 +64,10 @@ export default function CompanyLayout({
       .then(({ error }) => {
         syncing.current = null;
         if (error) {
-          toast.error("Não foi possível abrir essa organização.");
+          toast.add({
+            title: "Não foi possível abrir essa organização.",
+            type: "error",
+          });
           router.replace("/");
         }
       });

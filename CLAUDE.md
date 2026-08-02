@@ -44,6 +44,13 @@ API database (from `apps/api`):
 - Node-side code (the api) extends `@repo/typescript-config/node.json`; Next.js apps extend `nextjs.json`; UI packages extend `react-library.json`.
 - Prettier runs from the root only (no per-package config).
 
+## UI components (apps/web)
+
+- **Always use shadcn components for anything visual.** Never install a third-party UI library for a widget shadcn already ships, and never hand-roll one. If a primitive is missing, add it from the registry first: `pnpm dlx shadcn@latest add <item>` from `apps/web`.
+- The style is `base-nova` (Base UI, not Radix) with `baseColor: neutral` and lucide icons — see `apps/web/components.json`. Registry items resolve to that style, so copy-pasting new-york/Radix snippets will not match.
+- Use the `shadcn` skill and the shadcn MCP (`search_items_in_registries`, `view_items_in_registries`, `get_item_examples_from_registries`) to find the right component and its official composition before writing UI code.
+- Toasts use the shadcn `toast` component (`@/components/ui/toast`, backed by `@base-ui/react/toast`), not `sonner` or any other toast library. `<Toaster />` is mounted once in `apps/web/app/layout.tsx`; fire notifications with `toast.add({ title, type: "success" | "error" | "info" | "warning" | "loading" })`.
+
 ## Prisma 7 specifics
 
 - `apps/api/prisma.config.ts` is the source of Prisma config: schema path, migrations path, and the datasource URL (read from `DATABASE_URL` via dotenv). There is no `url` in `schema.prisma`.
