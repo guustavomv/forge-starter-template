@@ -4,6 +4,13 @@ import { fromNodeHeaders } from "better-auth/node";
 import { env } from "./env.js";
 import { auth } from "./lib/auth.js";
 import { prisma } from "./lib/prisma.js";
+import type { Prisma } from "./generated/prisma/client.js";
+
+/** Parse an optional positive integer query param, falling back otherwise. */
+function parsePositiveInt(raw: unknown, fallback: number): number {
+  const value = typeof raw === "string" ? Number(raw) : Number.NaN;
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -26,13 +33,19 @@ export function buildApp() {
       return reply.status(401).send({ error: "Não autenticado." });
     }
 
-    const { organizationId } = request.query as { organizationId?: string };
-    if (!organizationId) {
+    const query = request.query as {
+      organizationId?: string;
+      page?: string;
+      perPage?: string;
+      action?: string;
+      actor?: string;
+    };
+    if (!query.organizationId) {
       return reply.status(400).send({ error: "organizationId é obrigatório." });
     }
 
     const member = await prisma.member.findFirst({
-      where: { organizationId, userId: session.user.id },
+      where: { organizationId: query.organizationId, userId: session.user.id },
     });
     if (!member || !member.role.split(",").includes("owner")) {
       return reply.status(403).send({
@@ -40,12 +53,27 @@ export function buildApp() {
       });
     }
 
-    const logs = await prisma.auditLog.findMany({
-      where: { organizationId },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
-    return { logs };
+    const page = parsePositiveInt(query.page, 1);
+    const perPage = Math.min(parsePositiveInt(query.perPage, 20), 100);
+
+    const where: Prisma.AuditLogWhereInput = {
+      organizationId: query.organizationId,
+      ...(query.action ? { action: { startsWith: query.action } } : {}),
+      ...(query.actor
+        ? { actorEmail: { contains: query.actor, mode: "insensitive" } }
+        : {}),
+    };
+
+    const [total, logs] = await prisma.$transaction([
+      prisma.auditLog.count({ where }),
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * perPage,
+        take: perPage,
+      }),
+    ]);
+    return { logs, total, page, perPage };
   });
 
   app.route({
