@@ -2,7 +2,7 @@
 
 ## Repo overview
 
-Chatbot monorepo: a Turborepo workspace (pnpm workspaces) with two real apps and one scaffold app, sharing UI components and config packages. TypeScript 5.9, ESM everywhere.
+Chatbot monorepo: a Turborepo workspace (pnpm workspaces) with two apps sharing UI components and config packages. TypeScript 5.9, ESM everywhere.
 
 ## Layout
 
@@ -10,11 +10,10 @@ Apps:
 
 - `apps/api` — Fastify v5 REST API, ESM, port 3333. Prisma 7 + PostgreSQL (via docker-compose). BetterAuth planned for auth. Config lives in `apps/api/src/env.ts` (reads `PORT`, `DATABASE_URL`).
 - `apps/web` — Next.js 16 + Tailwind v4 + shadcn (Base UI), port 3000. The chatbot UI.
-- `apps/docs` — Next.js scaffold from create-turbo, port 3001. Docs placeholder, otherwise untouched.
 
 Packages:
 
-- `packages/ui` — shared React components (`Button`, `Card`, `Code`) consumed by web/docs.
+- `packages/ui` — shared React components (`Button`, `Card`, `Code`) consumed by web.
 - `packages/eslint-config` — shared flat ESLint configs: `base` (plain TS), `next-js`, `react-internal`.
 - `packages/typescript-config` — shared tsconfig bases: `base`, `nextjs`, `react-library`, `node`.
 
@@ -60,4 +59,4 @@ API database (from `apps/api`):
 ## Environment
 
 - `apps/api/.env` holds `DATABASE_URL` and `PORT` (see `.env.example`). Never commit `.env`.
-- The api binds `0.0.0.0:3333` by default; web runs on 3000; docs on 3001.
+- The api binds `0.0.0.0:3333` by default; web runs on 3000.
