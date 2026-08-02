@@ -14,6 +14,9 @@ const envSchema = z.object({
   resendTemplateInvitation: z
     .string()
     .default("dec43fda-2aaa-4e24-bc61-99ce4cb8d0b9"),
+  logLevel: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace"])
+    .optional(),
 })
   // The localhost defaults above are a development convenience. Left unset in
   // production they would point better-auth's baseURL and the CORS origin at
@@ -45,6 +48,7 @@ const parsed = envSchema.safeParse({
   resendFrom: process.env.RESEND_FROM,
   resendTemplateOtp: process.env.RESEND_TEMPLATE_OTP,
   resendTemplateInvitation: process.env.RESEND_TEMPLATE_INVITATION,
+  logLevel: process.env.LOG_LEVEL,
 });
 
 if (!parsed.success) {

@@ -1,4 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
+import { logger } from "../../lib/logger.js";
 
 /** Auth routes worth a global audit trail, mapped to stable action names. */
 export const AUDITED_PATHS: Record<string, string> = {
@@ -76,6 +77,9 @@ export async function recordAuditEvent(event: AuditEvent): Promise<void> {
       },
     });
   } catch (error) {
-    console.error("[audit] failed to record event", event.action, error);
+    logger.error(
+      { err: error, action: event.action },
+      "Failed to record audit event",
+    );
   }
 }

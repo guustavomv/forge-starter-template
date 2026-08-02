@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { env } from "../env.js";
+import { logger } from "./logger.js";
 
 export type EmailMessage = {
   to: string;
@@ -18,9 +19,9 @@ export type EmailMessage = {
 
 /**
  * Send an email via Resend when RESEND_API_KEY is set.
- * Without a key, logs the full message (OTP / invitation link) with a
- * "[email:fallback]" prefix so the OTP flow stays testable locally. That
- * fallback prints secrets, so it is refused outside development.
+ * Without a key, logs the message — body included, so the OTP flow stays
+ * testable locally. That fallback prints secrets, so it is refused outside
+ * development.
  */
 export async function sendEmail(message: EmailMessage): Promise<void> {
   if (!env.resendApiKey) {
@@ -29,18 +30,14 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
         "RESEND_API_KEY not configured: email sending unavailable.",
       );
     }
-    console.log(
-      "[email:fallback]",
-      JSON.stringify(
-        {
-          to: message.to,
-          subject: message.subject,
-          text: message.text,
-          template: message.template,
-        },
-        null,
-        2,
-      ),
+    logger.warn(
+      {
+        to: message.to,
+        subject: message.subject,
+        text: message.text,
+        template: message.template,
+      },
+      "Email not sent: RESEND_API_KEY is not configured",
     );
     return;
   }
