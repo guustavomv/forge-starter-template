@@ -41,6 +41,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Pencil, ShieldCheck, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 const DEFAULT_ROLES: { role: string; summary: string }[] = [
   { role: "owner", summary: "Pertence a quem criou a organização. Controle total." },
@@ -225,6 +226,7 @@ export default function RolesPage() {
     setRoleName("");
     setSelected({});
     setCreateOpen(false);
+    toast.success("Papel criado.");
     void reload();
   }
 
@@ -257,18 +259,24 @@ export default function RolesPage() {
       return;
     }
     setEditingRole(null);
+    toast.success("Papel atualizado.");
     void reload();
   }
 
   async function confirmDelete() {
     if (!deletingRole || deleteBusy || !activeOrg) return;
     setDeleteBusy(true);
-    await authClient.organization.deleteRole({
+    const { error: deleteError } = await authClient.organization.deleteRole({
       roleName: deletingRole.role,
       organizationId: activeOrg.id,
     });
     setDeleteBusy(false);
+    if (deleteError) {
+      toast.error(deleteError.message ?? "Não foi possível excluir o papel.");
+      return;
+    }
     setDeletingRole(null);
+    toast.success("Papel excluído.");
     void reload();
   }
 

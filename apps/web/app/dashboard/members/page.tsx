@@ -48,6 +48,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Mail, MoreHorizontal, Send } from "lucide-react";
+import { toast } from "sonner";
 
 export default function MembersPage() {
   const { data: session } = useSession();
@@ -156,6 +157,7 @@ export default function MembersPage() {
       return;
     }
     setInviteEmail("");
+    toast.success("Convite enviado.");
     refetch();
   }
 
@@ -280,11 +282,20 @@ export default function MembersPage() {
                         <Select
                           value={member.role}
                           onValueChange={async (role) => {
-                            await authClient.organization.updateMemberRole({
-                              memberId: member.id,
-                              role: role as "member",
-                              organizationId: activeOrg.id,
-                            });
+                            const { error: roleError } =
+                              await authClient.organization.updateMemberRole({
+                                memberId: member.id,
+                                role: role as "member",
+                                organizationId: activeOrg.id,
+                              });
+                            if (roleError) {
+                              toast.error(
+                                roleError.message ??
+                                  "Não foi possível alterar o papel."
+                              );
+                              return;
+                            }
+                            toast.success("Papel do membro alterado.");
                             refetch();
                           }}
                         >
@@ -331,10 +342,19 @@ export default function MembersPage() {
                               <DropdownMenuItem
                                 variant="destructive"
                                 onClick={async () => {
-                                  await authClient.organization.removeMember({
-                                    memberIdOrEmail: member.id,
-                                    organizationId: activeOrg.id,
-                                  });
+                                  const { error: removeError } =
+                                    await authClient.organization.removeMember({
+                                      memberIdOrEmail: member.id,
+                                      organizationId: activeOrg.id,
+                                    });
+                                  if (removeError) {
+                                    toast.error(
+                                      removeError.message ??
+                                        "Não foi possível remover o membro."
+                                    );
+                                    return;
+                                  }
+                                  toast.success("Membro removido.");
                                   refetch();
                                 }}
                               >
@@ -396,9 +416,18 @@ export default function MembersPage() {
                       variant="ghost"
                       className="shrink-0"
                       onClick={async () => {
-                        await authClient.organization.cancelInvitation({
-                          invitationId: invitation.id,
-                        });
+                        const { error: cancelError } =
+                          await authClient.organization.cancelInvitation({
+                            invitationId: invitation.id,
+                          });
+                        if (cancelError) {
+                          toast.error(
+                            cancelError.message ??
+                              "Não foi possível cancelar o convite."
+                          );
+                          return;
+                        }
+                        toast.success("Convite cancelado.");
                         refetch();
                       }}
                     >

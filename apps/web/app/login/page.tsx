@@ -20,6 +20,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "sonner";
 
 type Step = "email" | "otp" | "done";
 
@@ -85,6 +86,7 @@ function LoginThread() {
       setError(sendError.message ?? "Não consegui enviar o código. Tente de novo.");
       return;
     }
+    toast.success("Código enviado para o seu e-mail.");
     setStep("otp");
   }
 

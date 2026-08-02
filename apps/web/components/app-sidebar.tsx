@@ -38,6 +38,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ChevronsUpDown, LayoutDashboard, LogOut, Plus, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -75,11 +76,15 @@ function OrgSwitcher() {
       name: name.trim(),
       slug: `${slug}-${Math.random().toString(36).slice(2, 6)}`,
     });
-    if (!error && data) {
-      await authClient.organization.setActive({ organizationId: data.id });
-      setName("");
-      setCreating(false);
+    if (error || !data) {
+      setBusy(false);
+      toast.error(error?.message ?? "Não foi possível criar a organização.");
+      return;
     }
+    await authClient.organization.setActive({ organizationId: data.id });
+    setName("");
+    setCreating(false);
+    toast.success("Organização criada.");
     setBusy(false);
   }
 
