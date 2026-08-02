@@ -97,6 +97,7 @@ export default function RolesPage() {
   const { data: session } = useSession();
   const { data: activeOrg, isPending } = useActiveOrganization();
   const [dynamicRoles, setDynamicRoles] = useState<OrgRole[]>([]);
+  const [createOpen, setCreateOpen] = useState(false);
   const [roleName, setRoleName] = useState("");
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
@@ -223,6 +224,7 @@ export default function RolesPage() {
     }
     setRoleName("");
     setSelected({});
+    setCreateOpen(false);
     void reload();
   }
 
@@ -302,16 +304,23 @@ export default function RolesPage() {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>
-            Papéis personalizados{" "}
-            <span className="font-normal text-muted-foreground">
-              ({dynamicRoles.length})
-            </span>
-          </CardTitle>
-          <CardDescription>
-            Criados pelos administradores desta organização.
-          </CardDescription>
+        <CardHeader className="flex-row items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <CardTitle>
+              Papéis personalizados{" "}
+              <span className="font-normal text-muted-foreground">
+                ({dynamicRoles.length})
+              </span>
+            </CardTitle>
+            <CardDescription>
+              Criados pelos administradores desta organização.
+            </CardDescription>
+          </div>
+          {manages && (
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              Novo
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {dynamicRoles.length === 0 ? (
@@ -322,7 +331,7 @@ export default function RolesPage() {
                 </EmptyMedia>
                 <EmptyTitle>Nenhum papel personalizado</EmptyTitle>
                 <EmptyDescription>
-                  Crie um papel abaixo para conceder permissões específicas.
+                  Crie um papel para conceder permissões específicas.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -373,42 +382,55 @@ export default function RolesPage() {
         </CardContent>
       </Card>
 
-      {manages && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Criar papel</CardTitle>
-            <CardDescription>
+      <Dialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCreateOpen(false);
+            setRoleName("");
+            setSelected({});
+            setError(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Criar papel</DialogTitle>
+            <DialogDescription>
               Escolha um nome e o que esse papel pode fazer.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={createRole}>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="role-name">Nome do papel</FieldLabel>
-                  <Input
-                    id="role-name"
-                    required
-                    className="max-w-xs"
-                    placeholder="ex.: suporte"
-                    value={roleName}
-                    onChange={(e) => setRoleName(e.target.value)}
-                  />
-                </Field>
-                <RolePermissionFields value={selected} onChange={setSelected} />
-                <Separator />
-                <div className="flex justify-end gap-2">
-                  <Button type="submit" disabled={busy}>
-                    {busy ? <Spinner /> : null}
-                    {busy ? "Criando…" : "Criar papel"}
-                  </Button>
-                </div>
-                {error && <p className="text-sm text-destructive">{error}</p>}
-              </FieldGroup>
-            </form>
-          </CardContent>
-        </Card>
-      )}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={createRole}>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="role-create-name">Nome do papel</FieldLabel>
+                <Input
+                  id="role-create-name"
+                  required
+                  placeholder="ex.: suporte"
+                  value={roleName}
+                  onChange={(e) => setRoleName(e.target.value)}
+                />
+              </Field>
+              <RolePermissionFields value={selected} onChange={setSelected} />
+              {error && <p className="text-sm text-destructive">{error}</p>}
+            </FieldGroup>
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCreateOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={busy}>
+                {busy ? <Spinner /> : null}
+                {busy ? "Criando…" : "Criar papel"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={editingRole !== null}
