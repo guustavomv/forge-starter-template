@@ -1,32 +1,25 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { Spinner } from "@/components/ui/spinner";
 
 type Step = "email" | "otp" | "done";
 
-function BotBubble({
-  children,
-  tone = "default",
-}: {
-  children: React.ReactNode;
-  tone?: "default" | "error";
-}) {
+function BotBubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex justify-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
-      <div
-        className={cn(
-          "max-w-[85%] rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm leading-relaxed",
-          tone === "error"
-            ? "bg-destructive/10 text-destructive"
-            : "bg-muted text-foreground"
-        )}
-      >
+      <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5 text-sm leading-relaxed text-foreground">
         {children}
       </div>
     </div>
@@ -53,7 +46,6 @@ function LoginThread() {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const otpRef = useRef<HTMLInputElement>(null);
 
   async function sendOtp(event?: React.FormEvent) {
     event?.preventDefault();
@@ -70,7 +62,6 @@ function LoginThread() {
       return;
     }
     setStep("otp");
-    setTimeout(() => otpRef.current?.focus(), 50);
   }
 
   async function verifyOtp(event: React.FormEvent) {
@@ -93,39 +84,41 @@ function LoginThread() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">
-        <header className="mb-6 flex items-center gap-2.5">
+    <main className="grid min-h-dvh place-items-center bg-background p-4">
+      <div className="flex w-full max-w-sm flex-col gap-4">
+        <header className="flex items-center gap-2.5">
           <LogoMark className="size-6" />
           <h1 className="text-base font-semibold tracking-tight">Chatbot</h1>
           <span className="text-xs text-muted-foreground">online</span>
         </header>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <BotBubble>
             Oi! Para entrar, me diga seu e-mail. Eu mando um código de acesso.
           </BotBubble>
 
           {step === "email" ? (
-            <form onSubmit={sendOtp} className="flex justify-end gap-2">
-              <Input
-                type="email"
-                required
-                autoFocus
-                placeholder="voce@empresa.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="max-w-[70%] rounded-2xl rounded-br-sm"
-                aria-label="Seu e-mail"
-              />
-              <Button
-                type="submit"
-                size="lg"
-                disabled={busy}
-                className="rounded-2xl"
-              >
-                {busy ? "Enviando…" : "Enviar"}
-              </Button>
+            <form onSubmit={sendOtp} className="flex flex-col gap-2">
+              <Field>
+                <FieldLabel htmlFor="login-email" className="sr-only">
+                  Seu e-mail
+                </FieldLabel>
+                <Input
+                  id="login-email"
+                  type="email"
+                  required
+                  autoFocus
+                  placeholder="voce@empresa.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Field>
+              <div className="flex justify-end">
+                <Button type="submit" size="lg" disabled={busy}>
+                  {busy && <Spinner data-icon="inline-start" />}
+                  {busy ? "Enviando…" : "Enviar"}
+                </Button>
+              </div>
             </form>
           ) : (
             <UserBubble>
@@ -141,24 +134,25 @@ function LoginThread() {
           )}
 
           {step === "otp" && (
-            <form onSubmit={verifyOtp} className="flex justify-end gap-2">
-              <Input
-                ref={otpRef}
-                inputMode="numeric"
-                pattern="[0-9]*"
+            <form onSubmit={verifyOtp} className="flex flex-col items-end gap-2">
+              <InputOTP
                 maxLength={6}
-                placeholder="000000"
+                autoFocus
+                inputMode="numeric"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                className="max-w-[50%] rounded-2xl rounded-br-sm text-center font-mono text-base tracking-[0.4em]"
-                aria-label="Código de 6 dígitos"
-              />
-              <Button
-                type="submit"
-                size="lg"
-                disabled={busy || otp.length < 6}
-                className="rounded-2xl"
+                onChange={(value) => setOtp(value.replace(/\D/g, ""))}
               >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+              <Button type="submit" size="lg" disabled={busy || otp.length < 6}>
+                {busy && <Spinner data-icon="inline-start" />}
                 {busy ? "Verificando…" : "Entrar"}
               </Button>
             </form>
@@ -166,13 +160,14 @@ function LoginThread() {
 
           {step === "done" && <BotBubble>Tudo certo! Entrando…</BotBubble>}
 
-          {error && <BotBubble tone="error">{error}</BotBubble>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           {step === "otp" && (
-            <div className="mt-1 flex justify-end gap-4 text-xs text-muted-foreground">
-              <button
+            <div className="flex justify-end gap-2">
+              <Button
                 type="button"
-                className="hover:text-foreground"
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setStep("email");
                   setOtp("");
@@ -180,14 +175,15 @@ function LoginThread() {
                 }}
               >
                 Trocar e-mail
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="hover:text-foreground"
+                variant="ghost"
+                size="sm"
                 onClick={() => void sendOtp()}
               >
                 Reenviar código
-              </button>
+              </Button>
             </div>
           )}
         </div>

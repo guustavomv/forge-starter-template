@@ -17,6 +17,7 @@
     "better-auth": "^1.6.25",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "input-otp": "^1.4.2",
     "lucide-react": "^1.28.0",
     "next": "16.2.0",
     "postcss": "^8.5.25",

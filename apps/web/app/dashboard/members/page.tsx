@@ -5,7 +5,6 @@ import { authClient, useActiveOrganization, useSession } from "@/lib/auth-client
 import { ASSIGNABLE_BUILT_IN_ROLES, canManage, fetchOrgRoles } from "@/lib/org";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -17,6 +16,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -32,12 +32,22 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MoreHorizontal } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Mail, MoreHorizontal, Send } from "lucide-react";
 
 export default function MembersPage() {
   const { data: session } = useSession();
@@ -67,13 +77,31 @@ export default function MembersPage() {
   if (isPending) {
     return (
       <div className="flex max-w-4xl flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-4 w-64" />
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-72" />
         </div>
         <Card>
           <CardHeader>
-            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-5 w-44" />
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-10" />
+                <Skeleton className="h-8 w-full" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-10" />
+                <Skeleton className="h-8 w-28" />
+              </div>
+              <Skeleton className="h-8 w-32" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-5 w-32" />
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -84,6 +112,19 @@ export default function MembersPage() {
                   <Skeleton className="h-3 w-56" />
                 </div>
                 <Skeleton className="h-8 w-24" />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-5 w-40" />
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex items-center justify-between gap-3">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-7 w-20" />
               </div>
             ))}
           </CardContent>
@@ -120,8 +161,8 @@ export default function MembersPage() {
 
   return (
     <div className="flex max-w-4xl flex-col gap-6">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight">Membros</h1>
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-semibold tracking-tight">Membros</h1>
         <p className="text-sm text-muted-foreground">
           Quem faz parte de {activeOrg.name} e convites em aberto.
         </p>
@@ -136,45 +177,50 @@ export default function MembersPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={invite} className="flex flex-wrap items-end gap-3">
-              <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-                <Label htmlFor="invite-email">E-mail</Label>
-                <Input
-                  id="invite-email"
-                  type="email"
-                  required
-                  placeholder="pessoa@empresa.com"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="invite-role">Papel</Label>
-                <Select
-                  value={inviteRole}
-                  onValueChange={(role) => setInviteRole(role ?? "")}
-                >
-                  <SelectTrigger id="invite-role" className="w-fit">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roleNames
-                      .filter((r) => r !== "owner")
-                      .map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {role}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button type="submit" disabled={busy}>
-                {busy ? "Enviando…" : "Enviar convite"}
-              </Button>
+            <form onSubmit={invite}>
+              <FieldGroup>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor="invite-email">E-mail</FieldLabel>
+                    <Input
+                      id="invite-email"
+                      type="email"
+                      required
+                      placeholder="pessoa@empresa.com"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                    />
+                  </Field>
+                  <Field className="sm:w-auto">
+                    <FieldLabel htmlFor="invite-role">Papel</FieldLabel>
+                    <Select
+                      value={inviteRole}
+                      onValueChange={(role) => setInviteRole(role ?? "")}
+                    >
+                      <SelectTrigger id="invite-role" className="w-fit">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {roleNames
+                            .filter((r) => r !== "owner")
+                            .map((role) => (
+                              <SelectItem key={role} value={role}>
+                                {role}
+                              </SelectItem>
+                            ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Button type="submit" disabled={busy}>
+                    {busy ? <Spinner /> : <Send data-icon="inline-start" />}
+                    {busy ? "Enviando…" : "Enviar convite"}
+                  </Button>
+                </div>
+                {error && <p className="text-sm text-destructive">{error}</p>}
+              </FieldGroup>
             </form>
-            {error && (
-              <p className="mt-2 text-sm text-destructive">{error}</p>
-            )}
           </CardContent>
         </Card>
       )}
@@ -246,13 +292,15 @@ export default function MembersPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {roleNames
-                              .filter((r) => r !== "owner")
-                              .map((role) => (
-                                <SelectItem key={role} value={role}>
-                                  {role}
-                                </SelectItem>
-                              ))}
+                            <SelectGroup>
+                              {roleNames
+                                .filter((r) => r !== "owner")
+                                .map((role) => (
+                                  <SelectItem key={role} value={role}>
+                                    {role}
+                                  </SelectItem>
+                                ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                       ) : (
@@ -272,25 +320,27 @@ export default function MembersPage() {
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Abrir menu de ações"
+                                aria-label="Ações"
                               >
                                 <MoreHorizontal />
                               </Button>
                             }
                           />
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onClick={async () => {
-                                await authClient.organization.removeMember({
-                                  memberIdOrEmail: member.id,
-                                  organizationId: activeOrg.id,
-                                });
-                                refetch();
-                              }}
-                            >
-                              Remover
-                            </DropdownMenuItem>
+                            <DropdownMenuGroup>
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={async () => {
+                                  await authClient.organization.removeMember({
+                                    memberIdOrEmail: member.id,
+                                    organizationId: activeOrg.id,
+                                  });
+                                  refetch();
+                                }}
+                              >
+                                Remover
+                              </DropdownMenuItem>
+                            </DropdownMenuGroup>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
@@ -312,39 +362,53 @@ export default function MembersPage() {
             </span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col divide-y">
-          {pendingInvitations.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nenhum convite em aberto. Convide alguém acima.
-            </p>
-          )}
-          {pendingInvitations.map((invitation) => (
-            <div
-              key={invitation.id}
-              className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-mono text-sm">{invitation.email}</p>
-                <Badge variant="secondary" className="mt-1">
-                  {invitation.role ?? "member"}
-                </Badge>
-              </div>
-              {manages && (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={async () => {
-                    await authClient.organization.cancelInvitation({
-                      invitationId: invitation.id,
-                    });
-                    refetch();
-                  }}
+        <CardContent>
+          {pendingInvitations.length === 0 ? (
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Mail />
+                </EmptyMedia>
+                <EmptyTitle>Nenhum convite pendente</EmptyTitle>
+                <EmptyDescription>
+                  Nenhum convite em aberto. Convide alguém acima.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <div className="flex flex-col divide-y">
+              {pendingInvitations.map((invitation) => (
+                <div
+                  key={invitation.id}
+                  className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                 >
-                  Cancelar
-                </Button>
-              )}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <p className="truncate font-mono text-sm">
+                      {invitation.email}
+                    </p>
+                    <Badge variant="secondary" className="shrink-0">
+                      {invitation.role ?? "member"}
+                    </Badge>
+                  </div>
+                  {manages && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="shrink-0"
+                      onClick={async () => {
+                        await authClient.organization.cancelInvitation({
+                          invitationId: invitation.id,
+                        });
+                        refetch();
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                  )}
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </CardContent>
       </Card>
     </div>

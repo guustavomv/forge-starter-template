@@ -10,6 +10,14 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Building2 } from "lucide-react";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -23,12 +31,12 @@ export default function DashboardPage() {
 
   if (isPending) {
     return (
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex w-full max-w-3xl flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-8 w-48" />
           <Skeleton className="h-4 w-40" />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
             <Card key={index}>
               <CardHeader className="gap-2">
@@ -53,19 +61,25 @@ export default function DashboardPage() {
 
   if (!activeOrg) {
     return (
-      <div className="max-w-md">
-        <div className="rounded-2xl rounded-bl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
-          Você ainda não participa de nenhuma organização. Crie uma na barra
-          lateral para começar, ou peça um convite a alguém do seu time.
-        </div>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Building2 />
+          </EmptyMedia>
+          <EmptyTitle>Nenhuma organização</EmptyTitle>
+          <EmptyDescription>
+            Você ainda não participa de nenhuma organização. Crie uma na barra
+            lateral para começar, ou peça um convite a alguém do seu time.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight">
           {activeOrg.name}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -73,11 +87,11 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
             <CardDescription>Seu papel</CardDescription>
-            <CardTitle className="text-base">
+            <CardTitle className="text-2xl font-semibold tabular-nums">
               <Badge>{me?.role ?? "—"}</Badge>
             </CardTitle>
           </CardHeader>
@@ -85,7 +99,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardDescription>Membros</CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
+            <CardTitle className="text-2xl font-semibold tabular-nums">
               {activeOrg.members.length}
             </CardTitle>
           </CardHeader>
@@ -93,7 +107,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardDescription>Convites pendentes</CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
+            <CardTitle className="text-2xl font-semibold tabular-nums">
               {pendingInvitations.length}
             </CardTitle>
           </CardHeader>
@@ -103,7 +117,9 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Conta</CardTitle>
-          <CardDescription>Sessão autenticada via código por e-mail.</CardDescription>
+          <CardDescription>
+            Sessão autenticada via código por e-mail.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="font-mono text-sm">{session?.user.email}</p>

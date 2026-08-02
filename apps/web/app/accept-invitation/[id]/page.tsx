@@ -13,6 +13,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/spinner";
+import { CircleAlert } from "lucide-react";
 
 type InvitationDetails = {
   id: string;
@@ -82,45 +89,62 @@ export default function AcceptInvitationPage({
   }
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background px-4 py-10">
-      <Logo />
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold tracking-tight">
-            Convite para organização
-          </CardTitle>
-          <CardDescription>
-            {invitation
-              ? `Você foi convidado para ${invitation.organizationName}.`
-              : error
-                ? null
-                : "Carregando convite…"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {invitation && (
-            <>
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">Papel:</span>
-                <Badge>{invitation.role}</Badge>
+    <main className="grid min-h-dvh place-items-center bg-background p-4">
+      <div className="flex w-full max-w-sm flex-col items-center gap-4">
+        <Logo />
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle className="text-xl font-semibold tracking-tight">
+              Convite para organização
+            </CardTitle>
+            <CardDescription>
+              {invitation
+                ? `Você foi convidado para ${invitation.organizationName}.`
+                : null}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {!invitation && !error && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Spinner />
+                Carregando convite…
               </div>
-              <p className="text-sm text-muted-foreground">
-                Convidado por{" "}
-                <span className="font-mono">{invitation.inviterEmail}</span>
-              </p>
-              <div className="flex gap-2">
-                <Button onClick={accept} disabled={busy}>
-                  {busy ? "Aceitando…" : "Aceitar convite"}
-                </Button>
-                <Button variant="ghost" onClick={reject} disabled={busy}>
-                  Recusar
-                </Button>
-              </div>
-            </>
-          )}
-          {error && <p className="text-sm text-destructive">{error}</p>}
-        </CardContent>
-      </Card>
+            )}
+            {invitation && (
+              <>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">Papel:</span>
+                  <Badge>{invitation.role}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Convidado por{" "}
+                  <span className="font-mono">{invitation.inviterEmail}</span>
+                </p>
+                <div className="flex gap-2">
+                  <Button onClick={accept} disabled={busy}>
+                    {busy && <Spinner data-icon="inline-start" />}
+                    {busy ? "Aceitando…" : "Aceitar convite"}
+                  </Button>
+                  <Button variant="ghost" onClick={reject} disabled={busy}>
+                    Recusar
+                  </Button>
+                </div>
+              </>
+            )}
+            {error && (
+              <Alert variant="destructive">
+                <CircleAlert />
+                <AlertTitle>
+                  {invitation
+                    ? "Não foi possível aceitar o convite"
+                    : "Convite indisponível"}
+                </AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </main>
   );
 }
