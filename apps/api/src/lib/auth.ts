@@ -13,23 +13,27 @@ import { prisma } from "./prisma.js";
 const statements = {
   ...defaultStatements,
   chatbot: ["create", "read", "update", "delete"],
+  billing: ["read", "manage"],
 } as const;
 
 const ac = createAccessControl(statements);
 
-// Admin and owner keep the "ac" resource permissions from the defaults so
-// they can manage runtime-configurable roles (dynamic access control).
+// Two built-in roles: "owner" belongs to whoever created the organization,
+// "billing" grants payment management. Everything else is created at runtime
+// by the org owner via dynamic access control. "member" survives only as the
+// minimal fallback better-auth assigns when an invitation carries no role —
+// it is never offered in the UI.
 const roles = {
   owner: ac.newRole({
     ...defaultRoles.owner.statements,
     chatbot: ["create", "read", "update", "delete"],
+    billing: ["read", "manage"],
   }),
-  admin: ac.newRole({
-    ...defaultRoles.admin.statements,
-    chatbot: ["create", "read", "update", "delete"],
+  billing: ac.newRole({
+    billing: ["read", "manage"],
+    chatbot: ["read"],
   }),
   member: ac.newRole({
-    ...defaultRoles.member.statements,
     chatbot: ["read"],
   }),
 };
@@ -45,8 +49,12 @@ export const auth = betterAuth({
       async sendVerificationOTP({ email, otp }) {
         await sendEmail({
           to: email,
-          subject: "Your Chatbot verification code",
-          text: `Your Chatbot verification code is ${otp}. It expires in 5 minutes.`,
+          subject: "Seu código de verificação do Chatbot",
+          text: `Seu código de verificação do Chatbot é ${otp}. Ele expira em 5 minutos.`,
+          template: {
+            id: env.resendTemplateOtp,
+            variables: { OTP_CODE: otp, EXPIRES_MINUTES: 5 },
+          },
         });
       },
     }),
@@ -55,10 +63,19 @@ export const auth = betterAuth({
       roles,
       dynamicAccessControl: { enabled: true },
       async sendInvitationEmail(data) {
+        const inviteUrl = `${env.clientOrigin}/accept-invitation/${data.id}`;
         await sendEmail({
           to: data.email,
-          subject: `You've been invited to join ${data.organization.name} on Chatbot`,
-          text: `Click the link to accept the invitation to ${data.organization.name}: ${env.clientOrigin}/accept-invitation/${data.id}`,
+          subject: `Você foi convidado para ${data.organization.name} no Chatbot`,
+          text: `Você foi convidado para a organização ${data.organization.name} (papel: ${data.role}). Aceite em: ${inviteUrl}`,
+          template: {
+            id: env.resendTemplateInvitation,
+            variables: {
+              ORG_NAME: data.organization.name,
+              INVITE_URL: inviteUrl,
+              ROLE_NAME: data.role,
+            },
+          },
         });
       },
     }),

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { authClient, useActiveOrganization, useSession } from "@/lib/auth-client";
-import { BUILT_IN_ROLES, canManage, fetchOrgRoles } from "@/lib/org";
+import { ASSIGNABLE_BUILT_IN_ROLES, canManage, fetchOrgRoles } from "@/lib/org";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,9 +48,11 @@ function RoleSelect({
 export default function MembersPage() {
   const { data: session } = useSession();
   const { data: activeOrg, isPending, refetch } = useActiveOrganization();
-  const [roleNames, setRoleNames] = useState<string[]>([...BUILT_IN_ROLES]);
+  const [roleNames, setRoleNames] = useState<string[]>([
+    ...ASSIGNABLE_BUILT_IN_ROLES,
+  ]);
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("member");
+  const [inviteRole, setInviteRole] = useState("billing");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +66,7 @@ export default function MembersPage() {
   useEffect(() => {
     if (!activeOrg) return;
     void fetchOrgRoles(activeOrg.id).then((roles) =>
-      setRoleNames([...BUILT_IN_ROLES, ...roles.map((r) => r.role)])
+      setRoleNames([...ASSIGNABLE_BUILT_IN_ROLES, ...roles.map((r) => r.role)])
     );
   }, [activeOrg]);
 

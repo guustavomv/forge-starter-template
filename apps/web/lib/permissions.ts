@@ -8,6 +8,7 @@ import {
 export const statements = {
   ...defaultStatements,
   chatbot: ["create", "read", "update", "delete"],
+  billing: ["read", "manage"],
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -16,13 +17,13 @@ export const roles = {
   owner: ac.newRole({
     ...defaultRoles.owner.statements,
     chatbot: ["create", "read", "update", "delete"],
+    billing: ["read", "manage"],
   }),
-  admin: ac.newRole({
-    ...defaultRoles.admin.statements,
-    chatbot: ["create", "read", "update", "delete"],
+  billing: ac.newRole({
+    billing: ["read", "manage"],
+    chatbot: ["read"],
   }),
   member: ac.newRole({
-    ...defaultRoles.member.statements,
     chatbot: ["read"],
   }),
 };

@@ -17,14 +17,16 @@ import {
 } from "@/components/ui/card";
 
 const DEFAULT_ROLES: { role: string; summary: string }[] = [
-  { role: "owner", summary: "Controle total, incluindo excluir a organização." },
-  { role: "admin", summary: "Gerencia membros, convites e papéis." },
-  { role: "member", summary: "Acesso de leitura ao chatbot." },
+  { role: "owner", summary: "Pertence a quem criou a organização. Controle total." },
+  { role: "billing", summary: "Acesso ao gerenciamento de pagamento." },
 ];
 
 // Resources an org admin can grant when creating a role at runtime.
 const GRANTABLE: Record<string, readonly string[]> = {
   chatbot: statements.chatbot,
+  billing: statements.billing,
+  member: statements.member,
+  invitation: statements.invitation,
 };
 
 export default function RolesPage() {
