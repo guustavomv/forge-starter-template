@@ -83,7 +83,7 @@ The product name lives in three places:
 
 1. `apps/web/components/logo.tsx` — `APP_NAME` and the letter inside `LogoMark`'s `<text>`. Every front-end mention reads from it.
 2. `apps/api/.env` — `APP_NAME` (used in email subjects and bodies) and `RESEND_FROM`. The fallback default is in `apps/api/src/env.ts`.
-3. `apps/web/app/layout.tsx` — `metadata.title` and `metadata.description`.
+3. `apps/web/app/layout.tsx` — `metadata.description`. The page title already reads `APP_NAME`.
 
 Then, per project:
 

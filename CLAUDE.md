@@ -65,10 +65,10 @@ API database (from `apps/api`):
 
 The product name lives in exactly three places — change them and the whole app follows:
 
-1. `apps/web/components/logo.tsx` — `APP_NAME` and the letter inside the `<text>` of `LogoMark`. Every web-side mention (page title lives separately, see below) reads from `APP_NAME`.
+1. `apps/web/components/logo.tsx` — `APP_NAME` and the letter inside the `<text>` of `LogoMark`. Every web-side mention, including the page title, reads from `APP_NAME`.
 2. `apps/api/.env` — `APP_NAME` (used in transactional email subjects/bodies) and `RESEND_FROM`. The default is in `apps/api/src/env.ts`.
    The Resend templates carry their own branding in their HTML and subject lines and cannot read `APP_NAME` — edit those in the Resend dashboard. `apps/api/emails/` is a backup of that HTML, not the source of truth.
-3. `apps/web/app/layout.tsx` — `metadata.title` / `metadata.description`.
+3. `apps/web/app/layout.tsx` — `metadata.description`.
 
 Also rename, per project:
 
