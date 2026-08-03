@@ -50,7 +50,7 @@ const DEFAULT_ROLES: { role: string; summary: string }[] = [
 
 // Resources an org admin can grant when creating a role at runtime.
 const GRANTABLE: Record<string, readonly string[]> = {
-  chatbot: statements.chatbot,
+  project: statements.project,
   billing: statements.billing,
   member: statements.member,
   invitation: statements.invitation,

@@ -3,17 +3,20 @@ import { z } from "zod";
 
 const envSchema = z.object({
   nodeEnv: z.enum(["development", "test", "production"]).default("development"),
+  // Product name used in transactional emails. Keep it in sync with APP_NAME
+  // in apps/web/components/logo.tsx.
+  appName: z.string().default("Forge"),
   port: z.coerce.number().int().positive().default(3333),
-  databaseUrl: z.string().url(),
+  databaseUrl: z.url(),
   betterAuthSecret: z.string().min(16),
-  betterAuthUrl: z.string().url().default("http://localhost:3333"),
-  clientOrigin: z.string().url().default("http://localhost:3000"),
+  betterAuthUrl: z.url().default("http://localhost:3333"),
+  clientOrigin: z.url().default("http://localhost:3000"),
   resendApiKey: z.string().optional(),
-  resendFrom: z.string().default("Chatbot <onboarding@resend.dev>"),
-  resendTemplateOtp: z.string().default("3168c52f-4b5f-42d3-acde-aef56ff71f75"),
-  resendTemplateInvitation: z
-    .string()
-    .default("dec43fda-2aaa-4e24-bc61-99ce4cb8d0b9"),
+  resendFrom: z.string().default("Forge <onboarding@resend.dev>"),
+  // Resend template IDs. Recreate the templates from apps/api/emails/ and paste
+  // their IDs here — there is no sensible default to fall back to.
+  resendTemplateOtp: z.string().min(1),
+  resendTemplateInvitation: z.string().min(1),
   logLevel: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace"])
     .optional(),
@@ -39,6 +42,7 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse({
   nodeEnv: process.env.NODE_ENV,
+  appName: process.env.APP_NAME,
   port: process.env.PORT,
   databaseUrl: process.env.DATABASE_URL,
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,

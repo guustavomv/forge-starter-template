@@ -1,159 +1,104 @@
-# Turborepo starter
+# forge-starter-template
 
-This Turborepo starter is maintained by the Turborepo core team.
+A Turborepo starter for multi-tenant web apps: a Fastify API and a Next.js front end that already share auth, organizations, role-based access control and an audit trail.
 
-## Using this example
+"Forge" is placeholder branding. See [Rebranding](#rebranding) for the handful of places to change.
 
-Run the following command:
+## What's inside
 
-```sh
-npx create-turbo@latest
-```
+### Apps
 
-## What's inside?
+- `apps/api` — [Fastify](https://fastify.dev/) v5 REST API on port 3333, ESM, [Prisma](https://www.prisma.io/) 7 + PostgreSQL, [BetterAuth](https://www.better-auth.com/) for authentication, [Resend](https://resend.com/) for transactional email, Zod-validated env and routes.
+- `apps/web` — [Next.js](https://nextjs.org/) 16 on port 3000, Tailwind v4, [shadcn/ui](https://ui.shadcn.com/) on the `base-nova` (Base UI) style, dark mode via `next-themes`.
 
-This Turborepo includes the following packages/apps:
+### Packages
 
-### Apps and Packages
+- `@repo/ui` — React components shared by the apps.
+- `@repo/logger` — shared [pino](https://getpino.io/) logger.
+- `@repo/eslint-config` — flat ESLint configs: `base`, `next-js`, `react-internal`.
+- `@repo/typescript-config` — tsconfig bases: `base`, `nextjs`, `react-library`, `node`.
 
-- `api`: a [Fastify](https://fastify.dev/) REST API backed by [Prisma](https://www.prisma.io/) and PostgreSQL
-- `web`: a [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by the apps
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+Everything is TypeScript 5.9, strict, ESM.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+### Features already wired up
 
-### Utilities
+- **Passwordless auth** — email one-time codes, no passwords stored.
+- **Organizations** — multi-tenant by design; routes live under `/[company]`.
+- **Roles and permissions** — two built-in roles (`owner`, `billing`) plus custom roles created at runtime through BetterAuth dynamic access control, with a UI to manage them.
+- **Invitations** — invite by email, accept via a signed link.
+- **Audit log** — every relevant auth and organization mutation is recorded and browsable in the UI.
+- **API hardening** — CORS, Helmet, rate limiting, a central error handler and typed route schemas.
 
-This Turborepo has some additional tools already setup for you:
+## Getting started
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Requires Node >= 18, pnpm and Docker.
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm install
+cp apps/api/.env.example apps/api/.env   # then fill in the values
+cd apps/api && docker compose up -d && pnpm db:migrate && cd ../..
+pnpm dev
 ```
 
-Without global `turbo`, use your package manager:
+Web on http://localhost:3000, API on http://localhost:3333.
+
+`BETTER_AUTH_SECRET` must be a random 32-byte string:
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
+openssl rand -hex 32
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Without `RESEND_API_KEY` no email is sent — read the login code from the API logs instead.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+`RESEND_TEMPLATE_OTP` and `RESEND_TEMPLATE_INVITATION` are required and the API refuses to boot
+without them. Create and publish both templates in Resend, then paste their IDs into `.env`.
+`apps/api/emails/` holds a backup of the current template HTML plus the variables each one
+expects — a starting point if you need to recreate them.
 
-```sh
-turbo build --filter=web
-```
+## Commands
 
-Without global `turbo`:
+Run from the repo root:
 
-```sh
-npx turbo build --filter=web
-pnpm exec turbo build --filter=web
-pnpm exec turbo build --filter=web
-```
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Run every app in dev mode |
+| `pnpm build` | Build every app and package |
+| `pnpm lint` | Lint every workspace |
+| `pnpm check-types` | Type-check every workspace |
+| `pnpm format` | Prettier over `ts,tsx,md` |
 
-### Develop
+Scope to one workspace with `pnpm --filter api <script>` or `pnpm turbo build --filter=web`.
 
-To develop all apps and packages, run the following command:
+From `apps/api`:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+| Command | What it does |
+| --- | --- |
+| `docker compose up -d` | Start PostgreSQL |
+| `pnpm db:generate` | Regenerate the Prisma client after a schema change |
+| `pnpm db:migrate` | Create and apply a dev migration |
 
-```sh
-cd my-turborepo
-turbo dev
-```
+## Rebranding
 
-Without global `turbo`, use your package manager:
+The product name lives in three places:
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+1. `apps/web/components/logo.tsx` — `APP_NAME` and the letter inside `LogoMark`'s `<text>`. Every front-end mention reads from it.
+2. `apps/api/.env` — `APP_NAME` (used in email subjects and bodies) and `RESEND_FROM`. The fallback default is in `apps/api/src/env.ts`.
+3. `apps/web/app/layout.tsx` — `metadata.title` and `metadata.description`.
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Then, per project:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+- `name` in the root `package.json`.
+- `apps/web/app/icon.svg` — the favicon, currently the same monogram.
+- The Resend templates themselves — their HTML and subject lines carry their own branding and
+  cannot read `APP_NAME`. Edit them in the Resend dashboard; `apps/api/emails/` is only a backup
+  of what is live there.
+- The database name in `apps/api/docker-compose.yml` (`POSTGRES_DB` and the healthcheck) and in `DATABASE_URL`.
+- The example permission resource `project`, declared in both `apps/api/src/lib/auth.ts` and `apps/web/lib/permissions.ts`. **Those two files must stay mirrored** — the API enforces the permissions, the web app renders them. `apps/web/app/[company]/roles/page.tsx` decides which resources an org admin can grant.
 
-```sh
-turbo dev --filter=web
-```
+## Conventions
 
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- ESM everywhere: `"type": "module"`, `.js` import specifiers in TypeScript source.
+- Shared tsconfig and ESLint bases come from `@repo/typescript-config` and `@repo/eslint-config`; apps keep only their own overrides.
+- Prettier runs from the root only, no per-package config.
+- UI is shadcn (`base-nova` style, `neutral` base color, lucide icons). Add primitives with `pnpm dlx shadcn@latest add <item>` from `apps/web` rather than hand-rolling or pulling in another component library.
+- Prisma 7 reads its configuration from `apps/api/prisma.config.ts`, not from a `url` in `schema.prisma`. The client is generated to `apps/api/src/generated/prisma` and is gitignored.

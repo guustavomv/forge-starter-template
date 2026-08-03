@@ -1,5 +1,8 @@
 import { cn } from "@/lib/utils";
 
+// Rebranding the template: change APP_NAME and the letter inside <text> below.
+export const APP_NAME = "Forge";
+
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
@@ -9,13 +12,19 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn("size-5", className)}
     >
-      <path
-        d="M16 3C8.82 3 3 8.37 3 15c0 3.42 1.55 6.5 4.04 8.68.29 1.9-.36 3.93-1.68 5.32 2.59.14 5.1-.76 6.97-2.24 1.17.29 2.4.44 3.67.44 7.18 0 13-5.37 13-12S23.18 3 16 3Z"
-        className="fill-primary"
-      />
-      <circle cx="10.5" cy="15" r="1.8" fill="#fff" />
-      <circle cx="16" cy="15" r="1.8" fill="#fff" />
-      <circle cx="21.5" cy="15" r="1.8" fill="#fff" />
+      <rect width="32" height="32" rx="8" className="fill-primary" />
+      <text
+        x="16"
+        y="16.5"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize="17"
+        fontWeight="600"
+        fontFamily="inherit"
+        className="fill-primary-foreground"
+      >
+        F
+      </text>
     </svg>
   );
 }
@@ -24,7 +33,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2", className)}>
       <LogoMark />
-      <span className="text-sm font-semibold tracking-tight">Chatbot</span>
+      <span className="text-sm font-semibold tracking-tight">{APP_NAME}</span>
     </span>
   );
 }

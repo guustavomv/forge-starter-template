@@ -18,8 +18,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Chatbot",
-  description: "Chat with your team and your bots in one place.",
+  title: "Forge",
+  description: "A starter template for multi-tenant web applications.",
 };
 
 export default function RootLayout({

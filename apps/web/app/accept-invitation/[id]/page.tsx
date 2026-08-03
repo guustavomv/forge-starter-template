@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient, useSession } from "@/lib/auth-client";
-import { Logo } from "@/components/logo";
+import { APP_NAME, Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -100,7 +100,7 @@ export default function AcceptInvitationPage({
               Organization invitation
             </CardTitle>
             <CardDescription>
-              You&apos;ve been invited to join Chatbot.
+              You&apos;ve been invited to join {APP_NAME}.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">

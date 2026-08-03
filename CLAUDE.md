@@ -2,14 +2,14 @@
 
 ## Repo overview
 
-Chatbot monorepo: a Turborepo workspace (pnpm workspaces) with two apps sharing UI components and config packages. TypeScript 5.9, ESM everywhere.
+`forge-starter-template`: a Turborepo workspace (pnpm workspaces) with two apps sharing UI components and config packages. TypeScript 5.9, ESM everywhere. This is a starter template — "Forge" is placeholder branding meant to be renamed per project (see "Rebranding" below).
 
 ## Layout
 
 Apps:
 
-- `apps/api` — Fastify v5 REST API, ESM, port 3333. Prisma 7 + PostgreSQL (via docker-compose). BetterAuth planned for auth. Config lives in `apps/api/src/env.ts` (reads `PORT`, `DATABASE_URL`).
-- `apps/web` — Next.js 16 + Tailwind v4 + shadcn (Base UI), port 3000. The chatbot UI.
+- `apps/api` — Fastify v5 REST API, ESM, port 3333. Prisma 7 + PostgreSQL (via docker-compose). BetterAuth for auth (email OTP + organizations + dynamic access control). Config lives in `apps/api/src/env.ts`.
+- `apps/web` — Next.js 16 + Tailwind v4 + shadcn (Base UI), port 3000. The app UI.
 
 Packages:
 
@@ -54,9 +54,24 @@ API database (from `apps/api`):
 
 - `apps/api/prisma.config.ts` is the source of Prisma config: schema path, migrations path, and the datasource URL (read from `DATABASE_URL` via dotenv). There is no `url` in `schema.prisma`.
 - The client is generated to `apps/api/src/generated/prisma` and is gitignored (`apps/api/.gitignore`). Run `pnpm db:generate` after any schema change.
-- Postgres runs via `apps/api/docker-compose.yml` (postgres:17-alpine, db `chatbot`, password `postgres`, port 5432).
+- Postgres runs via `apps/api/docker-compose.yml` (postgres:17-alpine, db `forge`, password `postgres`, port 5432).
 
 ## Environment
 
-- `apps/api/.env` holds `DATABASE_URL` and `PORT` (see `.env.example`). Never commit `.env`.
+- `apps/api/.env` holds `APP_NAME`, `DATABASE_URL`, `PORT`, the BetterAuth and Resend settings (see `.env.example`). Never commit `.env`.
 - The api binds `0.0.0.0:3333` by default; web runs on 3000.
+
+## Rebranding (template checklist)
+
+The product name lives in exactly three places — change them and the whole app follows:
+
+1. `apps/web/components/logo.tsx` — `APP_NAME` and the letter inside the `<text>` of `LogoMark`. Every web-side mention (page title lives separately, see below) reads from `APP_NAME`.
+2. `apps/api/.env` — `APP_NAME` (used in transactional email subjects/bodies) and `RESEND_FROM`. The default is in `apps/api/src/env.ts`.
+   The Resend templates carry their own branding in their HTML and subject lines and cannot read `APP_NAME` — edit those in the Resend dashboard. `apps/api/emails/` is a backup of that HTML, not the source of truth.
+3. `apps/web/app/layout.tsx` — `metadata.title` / `metadata.description`.
+
+Also rename, per project:
+
+- `name` in the root `package.json`.
+- The database name in `apps/api/docker-compose.yml` (`POSTGRES_DB` + healthcheck) and in `DATABASE_URL`.
+- The example permission resource `project` in `apps/api/src/lib/auth.ts` and `apps/web/lib/permissions.ts` — these two must stay mirrored, and `apps/web/app/[company]/roles/page.tsx` lists the grantable resources.

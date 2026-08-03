@@ -1,5 +1,5 @@
 {
-  "name": "chatbot",
+  "name": "forge-starter-template",
   "private": true,
   "scripts": {
     "build": "turbo run build",

@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { LogoMark } from "@/components/logo";
+import { APP_NAME, LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,7 +32,7 @@ function maskEmail(email: string) {
   return local.slice(0, 2) + "•".repeat(Math.max(local.length - 2, 1)) + domain;
 }
 
-function BotAvatar() {
+function BrandAvatar() {
   return (
     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
       <LogoMark className="size-3.5" />
@@ -40,10 +40,10 @@ function BotAvatar() {
   );
 }
 
-function BotBubble({ children }: { children: React.ReactNode }) {
+function AssistantBubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-end justify-start gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
-      <BotAvatar />
+      <BrandAvatar />
       <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5 text-sm leading-relaxed text-foreground">
         {children}
       </div>
@@ -118,7 +118,7 @@ function LoginThread() {
             <div className="flex items-center gap-2">
               <LogoMark className="size-6" />
               <CardTitle className="text-lg font-semibold tracking-tight">
-                Sign in to Chatbot
+                Sign in to {APP_NAME}
               </CardTitle>
             </div>
             <CardDescription>
@@ -126,9 +126,9 @@ function LoginThread() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <BotBubble>
+            <AssistantBubble>
               Hi! To get started, tell me your email and I&apos;ll send you a login code.
-            </BotBubble>
+            </AssistantBubble>
 
             {step === "email" ? (
               <form onSubmit={sendOtp} className="flex flex-col gap-2">
@@ -164,9 +164,9 @@ function LoginThread() {
             )}
 
             {step !== "email" && (
-              <BotBubble>
+              <AssistantBubble>
                 I sent a 6-digit code to your email. It expires in 5 minutes.
-              </BotBubble>
+              </AssistantBubble>
             )}
 
             {step === "otp" && (
@@ -230,7 +230,7 @@ function LoginThread() {
               </form>
             )}
 
-            {step === "done" && <BotBubble>All set! Signing you in…</BotBubble>}
+            {step === "done" && <AssistantBubble>All set! Signing you in…</AssistantBubble>}
           </CardContent>
         </Card>
 

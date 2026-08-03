@@ -7,7 +7,8 @@ import {
 // Mirror of apps/api/src/lib/auth.ts — keep both in sync.
 export const statements = {
   ...defaultStatements,
-  chatbot: ["create", "read", "update", "delete"],
+  // Example domain resource — rename it to whatever this app manages.
+  project: ["create", "read", "update", "delete"],
   billing: ["read", "manage"],
 } as const;
 
@@ -16,14 +17,14 @@ export const ac = createAccessControl(statements);
 export const roles = {
   owner: ac.newRole({
     ...defaultRoles.owner.statements,
-    chatbot: ["create", "read", "update", "delete"],
+    project: ["create", "read", "update", "delete"],
     billing: ["read", "manage"],
   }),
   billing: ac.newRole({
     billing: ["read", "manage"],
-    chatbot: ["read"],
+    project: ["read"],
   }),
   member: ac.newRole({
-    chatbot: ["read"],
+    project: ["read"],
   }),
 };
